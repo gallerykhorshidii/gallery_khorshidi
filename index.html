@@ -27,7 +27,10 @@ select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;backgrou
 .old{text-decoration:line-through;color:#999;font-size:13px}
 .price{font-size:20px;font-weight:bold}
 .off{background:#e8f8ee;color:#168347;padding:5px 7px;border-radius:7px;font-size:11px}
-.add,.checkout{width:100%;border:0;border-radius:11px;padding:12px;background:#6848ef;color:white;font-weight:bold;font-size:14px}
+.add,.checkout,.sendOrder,.backStore{width:100%;border:0;border-radius:11px;padding:12px;color:white;font-weight:bold;font-size:14px;cursor:pointer}
+.add,.checkout{background:#6848ef}
+.sendOrder{background:#229ed9;margin-top:10px}
+.backStore{background:#eee;color:#444;margin-top:10px}
 .cartBtn{position:fixed;left:15px;bottom:15px;background:#6848ef;color:white;border:0;border-radius:50px;padding:14px 20px;font-weight:bold;z-index:20;box-shadow:0 5px 18px #0003}
 .drawer{display:none;position:fixed;inset:0;background:#0008;z-index:30}
 .drawer.show{display:block}
@@ -39,14 +42,11 @@ select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;backgrou
 .total{font-size:20px;font-weight:bold;margin:18px 0}
 input,textarea{width:100%;padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:10px;font-family:inherit}
 .notice{background:#fff8d7;padding:10px;border-radius:10px;font-size:12px;line-height:1.8;margin-bottom:10px}
-@media(max-width:600px){
-.grid{grid-template-columns:1fr 1fr}
-.card{padding:10px;border-radius:15px}
-.photo{height:100px}
-.name{font-size:15px}
-.price{font-size:17px}
-}
-@media(max-width:380px){.grid{grid-template-columns:1fr}}
+.success{display:none;text-align:center;padding:35px 15px}
+.success.show{display:block}
+.successIcon{font-size:55px}
+.success h2{margin:15px 0 8px}
+.success p{line-height:2;color:#666}
 </style>
 </head>
 
@@ -70,199 +70,721 @@ input,textarea{width:100%;padding:12px;margin:5px 0;border:1px solid #ddd;border
 
 <div id="drawer" class="drawer" onclick="if(event.target===this)closeCart()">
 <div class="panel">
+
 <button class="close" onclick="closeCart()">✕</button>
+
 <h2>سبد خرید 🛒</h2>
+
 <div id="cart"></div>
 <div id="total" class="total"></div>
 
 <div class="notice">
-برای ثبت سفارش، نام، شماره تماس و آدرس را وارد کنید.
+برای ثبت سفارش، نام، شماره تماس و آدرس را وارد کنید.<br>
+🚚 <b>هزینه ارسال کاملاً رایگان است.</b>
 </div>
 
+<div id="orderForm">
+
 <input id="name" placeholder="نام و نام خانوادگی">
+
 <input id="phone" placeholder="شماره تماس">
+
 <textarea id="address" rows="3" placeholder="آدرس"></textarea>
-<button class="checkout" onclick="order()">ثبت سفارش</button>
+
+<button class="checkout" onclick="order()">
+ثبت سفارش 📦
+</button>
+
+</div>
+
+<div id="success" class="success">
+
+<div class="successIcon">🎉</div>
+
+<h2>ممنون از خرید شما ❤️</h2>
+
+<p>
+سفارش شما آماده شد.<br>
+برای ارسال سفارش به فروشگاه، روی دکمه زیر بزنید.<br>
+🚚 <b>ارسال کاملاً رایگان است.</b>
+</p>
+
+<button class="sendOrder" onclick="sendOrderToTelegram()">
+📩 ارسال سفارش در تلگرام
+</button>
+
+<button class="backStore" onclick="backToStore()">
+🔙 بازگشت به فروشگاه
+</button>
+
+</div>
+
 </div>
 </div>
 
 <script>
+
+/* =========================
+   محصولات فروشگاه
+========================= */
+
 const P=[
-["پوشک کودک","مای‌بی‌بی چسبی",[["سایز 2",850000,830000],["سایز 3",850000,830000],["سایز 4",850000,830000],["سایز 5",850000,830000],["سایز 6",850000,830000]]],
-["پوشک کودک","مای‌بی‌بی شورتی",[["سایز 4",875000,850000],["سایز 5",875000,850000],["سایز 6",875000,850000],["سایز 7",875000,850000]]],
-["پوشک کودک","مای‌بی‌بی",[["سایز 3",0,790000],["سایز 4",0,790000]]],
-["پوشک کودک","مولفیکس",[["سایز 3",0,650000],["سایز 4",0,790000],["سایز 5",850000,830000],["سایز 6",850000,830000]]],
-["پوشک کودک","کانفی",[["سایز 1",0,1150000],["سایز 2",0,1150000],["سایز 4",1450000,1250000],["سایز 5",1450000,1250000],["سایز 6",1450000,1250000]]],
-["پوشک بزرگسال","ایزی‌لایف چسبی",[["سایز M",1100000,1085000],["سایز L",1100000,1085000]]],
-["پوشک بزرگسال","ایزی‌لایف شورتی",[["سایز M",859000,850000],["سایز L",859000,850000]]],
-["پوشک بزرگسال","کانفی چسبی",[["مدل",965000,850000]]],
 
-["مایع ظرفشویی","پریل",[["4 لیتری",778000,770000],["1 لیتری",228000,225000]]],
-["مایع ظرفشویی","دورتو",[["4 لیتری",778000,775000],["1 لیتری",214000,210000]]],
-["مایع لباسشویی","پرسیل",[["3 لیتری",817000,810000]]],
+["پوشک کودک","مای‌بی‌بی چسبی",[
+["سایز 2",850000,830000],
+["سایز 3",850000,830000],
+["سایز 4",850000,830000],
+["سایز 5",850000,830000],
+["سایز 6",850000,830000]
+]],
 
-["خوشبوکننده","لاتراس شاخک‌دار",[["مدل 1 - 100ml",790000,650000],["مدل 2 - 100ml",630000,550000]]],
-["خوشبوکننده","کارافیو شاخک‌دار",[["100ml",535000,490000]]],
-["خوشبوکننده","Astonish مایع",[["آبی",0,398000],["صورتی",0,398000]]],
-["خوشبوکننده","Comfort مایع",[["مدل",238000,235000]]],
+["پوشک کودک","مای‌بی‌بی شورتی",[
+["سایز 4",875000,850000],
+["سایز 5",875000,850000],
+["سایز 6",875000,850000],
+["سایز 7",875000,850000]
+]],
 
-["رسوب‌زدا","رافونه ایرانی",[["مدل",271000,269000]]],
-["رسوب‌زدا","پورچوز خارجی",[["مدل",550000,480000]]],
+["پوشک کودک","مای‌بی‌بی",[
+["سایز 3",0,790000],
+["سایز 4",0,790000]
+]],
 
-["چربی‌زدا","Astonish",[["مدل",290000,286000]]],
-["چربی‌زدا","Cif",[["فومی",380000,370000],["معمولی",346000,342000]]],
+["پوشک کودک","مولفیکس",[
+["سایز 3",0,650000],
+["سایز 4",0,790000],
+["سایز 5",850000,830000],
+["سایز 6",850000,830000]
+]],
 
-["شیشه‌شور","Astonish",[["مدل",219000,216000]]],
-["شیشه‌شور","Attack",[["مدل",133000,131000]]],
-["شیشه‌شور","Rapido",[["مدل",164000,161000]]],
-["شیشه‌شور","Active",[["مدل",145000,143000]]],
-["شیشه‌شور","رافونه",[["مدل",199000,197000]]],
-["شیشه‌شور","Cif",[["مدل",175000,169000]]],
+["پوشک کودک","کانفی",[
+["سایز 1",0,1150000],
+["سایز 2",0,1150000],
+["سایز 4",1450000,1250000],
+["سایز 5",1450000,1250000],
+["سایز 6",1450000,1250000]
+]],
 
-["کرم دست و صورت","آرکو کاسه‌ای",[["مدل",375000,330000]]],
-["کرم دست و صورت","شون آووکادو",[["مدل",295000,290000]]],
-["کرم دست و صورت","شون بادام‌زمینی و بابونه",[["مدل",270000,265000]]],
-["کرم دست و صورت","مای آلوئه‌ورا",[["مدل",300000,295000]]],
-["کرم دست و صورت","مای روغن جوجوبا",[["مدل",290000,280000]]],
-["کرم دست و صورت","الیو",[["مدل",295000,280000]]],
-["کرم دست و صورت","نیوآ",[["مدل",450000,420000]]],
-["کرم دست و صورت","هیمالیا",[["مدل",385000,350000]]],
+["پوشک بزرگسال","ایزی‌لایف چسبی",[
+["سایز M",1100000,1085000],
+["سایز L",1100000,1085000]
+]],
 
-["مام","آمبرلا",[["مدل",428000,415000]]],
-["مام","مای کرمی",[["مدل",343000,338000]]],
-["مام","رکسونا صابونی",[["مدل",638000,595000]]],
-["مام","مای مایع",[["مدل",295000,285000]]],
-["مام","شون",[["مدل",303000,295000]]],
-["مام","نیوآ",[["مدل",535000,480000]]],
-["مام","ژیلت",[["مدل",570000,495000]]],
-["مام","ویت یو",[["مدل",215000,210000]]],
-["مام","سینره",[["مدل",280000,270000]]],
-["مام","بیول",[["مدل",386000,350000]]],
+["پوشک بزرگسال","ایزی‌لایف شورتی",[
+["سایز M",859000,850000],
+["سایز L",859000,850000]
+]],
 
-["آرایش و ابرو","ریمل",[["مدل",680000,580000]]],
-["آرایش و ابرو","ژل ابرو Morley",[["مدل",189000,145000]]],
-["آرایش و ابرو","صابون ابرو Morley",[["مدل",195000,145000]]],
+["پوشک بزرگسال","کانفی چسبی",[
+["مدل",965000,850000]
+]],
 
-["دستمال کاغذی","کیولین",[["250 برگ - 4 عددی",729000,725000]]],
-["دستمال کاغذی","فول تایم",[["200 برگ - 5 عددی",0,484000],["250 برگ - 8 عددی",1185000,1177000],["250 برگ - تکی",155000,152000]]],
-["دستمال کاغذی","بیتا",[["100 برگ - 10 عددی",727000,710000]]],
-["دستمال کاغذی","پاپیا",[["250 برگ - 8 عددی",1355000,1345000]]],
-["دستمال کاغذی","تنو",[["250 برگ - تکی",154000,152000]]],
+["مایع ظرفشویی","پریل",[
+["4 لیتری",778000,770000],
+["1 لیتری",228000,225000]
+]],
 
-["رنگ مو و اکسیدان","رنگ مو GB",[["مدل",380000,290000]]],
-["رنگ مو و اکسیدان","اکسیدان",[["150ml - 6%",145000,120000],["150ml - 9%",145000,120000],["750ml - 6%",438000,390000],["750ml - 9%",438000,390000]]],
+["مایع ظرفشویی","دورتو",[
+["4 لیتری",778000,775000],
+["1 لیتری",214000,210000]
+]],
 
-["آرایش","مداد چشم مشکی",[["VD",215000,145000],["کالیستا",215000,145000],["اوریفلیم",215000,145000]]],
+["مایع لباسشویی","پرسیل",[
+["3 لیتری",817000,810000]
+]],
 
-["شوینده‌ها","مایع سفیدکننده تاپ",[["1 لیتری",67000,65000]]],
+["خوشبوکننده","لاتراس شاخک‌دار",[
+["مدل 1 - 100ml",790000,650000],
+["مدل 2 - 100ml",630000,550000]
+]],
 
-["کیسه زباله","کوالا - کیسه زباله رولی",[["بزرگ",559000,380000],["متوسط",559000,380000],["کوچک",559000,380000]]]
+["خوشبوکننده","کارافیو شاخک‌دار",[
+["100ml",535000,490000]
+]],
+
+["خوشبوکننده","Astonish مایع",[
+["آبی",0,398000],
+["صورتی",0,398000]
+]],
+
+["خوشبوکننده","Comfort مایع",[
+["مدل",238000,235000]
+]],
+
+["رسوب‌زدا","رافونه ایرانی",[
+["مدل",271000,269000]
+]],
+
+["رسوب‌زدا","پورچوز خارجی",[
+["مدل",550000,480000]
+]],
+
+["چربی‌زدا","Astonish",[
+["مدل",290000,286000]
+]],
+
+["چربی‌زدا","Cif",[
+["فومی",380000,370000],
+["معمولی",346000,342000]
+]],
+
+["شیشه‌شور","Astonish",[
+["مدل",219000,216000]
+]],
+
+["شیشه‌شور","Attack",[
+["مدل",133000,131000]
+]],
+
+["شیشه‌شور","Rapido",[
+["مدل",164000,161000]
+]],
+
+["شیشه‌شور","Active",[
+["مدل",145000,143000]
+]],
+
+["شیشه‌شور","رافونه",[
+["مدل",199000,197000]
+]],
+
+["شیشه‌شور","Cif",[
+["مدل",175000,169000]
+]],
+
+["کرم دست و صورت","آرکو کاسه‌ای",[
+["مدل",375000,330000]
+]],
+
+["کرم دست و صورت","شون آووکادو",[
+["مدل",295000,290000]
+]],
+
+["کرم دست و صورت","شون بادام‌زمینی و بابونه",[
+["مدل",270000,265000]
+]],
+
+["کرم دست و صورت","مای آلوئه‌ورا",[
+["مدل",300000,295000]
+]],
+
+["کرم دست و صورت","مای روغن جوجوبا",[
+["مدل",290000,280000]
+]],
+
+["کرم دست و صورت","الیو",[
+["مدل",295000,280000]
+]],
+
+["کرم دست و صورت","نیوآ",[
+["مدل",450000,420000]
+]],
+
+["کرم دست و صورت","هیمالیا",[
+["مدل",385000,350000]
+]],
+
+["مام","آمبرلا",[
+["مدل",428000,415000]
+]],
+
+["مام","مای کرمی",[
+["مدل",343000,338000]
+]],
+
+["مام","رکسونا صابونی",[
+["مدل",638000,595000]
+]],
+
+["مام","مای مایع",[
+["مدل",295000,285000]
+]],
+
+["مام","شون",[
+["مدل",303000,295000]
+]],
+
+["مام","نیوآ",[
+["مدل",535000,480000]
+]],
+
+["مام","ژیلت",[
+["مدل",570000,495000]
+]],
+
+["مام","ویت یو",[
+["مدل",215000,210000]
+]],
+
+["مام","سینره",[
+["مدل",280000,270000]
+]],
+
+["مام","بیول",[
+["مدل",386000,350000]
+]],
+
+["آرایش و ابرو","ریمل",[
+["مدل",680000,580000]
+]],
+
+["آرایش و ابرو","ژل ابرو Morley",[
+["مدل",189000,145000]
+]],
+
+["آرایش و ابرو","صابون ابرو Morley",[
+["مدل",195000,145000]
+]],
+
+["دستمال کاغذی","کیولین",[
+["250 برگ - 4 عددی",729000,725000]
+]],
+
+["دستمال کاغذی","فول تایم",[
+["200 برگ - 5 عددی",0,484000],
+["250 برگ - 8 عددی",1185000,1177000],
+["250 برگ - تکی",155000,152000]
+]],
+
+["دستمال کاغذی","بیتا",[
+["100 برگ - 10 عددی",727000,710000]
+]],
+
+["دستمال کاغذی","پاپیا",[
+["250 برگ - 8 عددی",1355000,1345000]
+]],
+
+["دستمال کاغذی","تنو",[
+["250 برگ - تکی",154000,152000]
+]],
+
+["رنگ مو و اکسیدان","رنگ مو GB",[
+["مدل",380000,290000]
+]],
+
+["رنگ مو و اکسیدان","اکسیدان",[
+["150ml - 6%",145000,120000],
+["150ml - 9%",145000,120000],
+["750ml - 6%",438000,390000],
+["750ml - 9%",438000,390000]
+]],
+
+["آرایش","مداد چشم مشکی",[
+["VD",215000,145000],
+["کالیستا",215000,145000],
+["اوریفلیم",215000,145000]
+]],
+
+["شوینده‌ها","مایع سفیدکننده تاپ",[
+["1 لیتری",67000,65000]
+]],
+
+["کیسه زباله","کوالا - کیسه زباله رولی",[
+["بزرگ",559000,380000],
+["متوسط",559000,380000],
+["کوچک",559000,380000]
+]]
+
 ];
 
-let category="همه",cart=[];
+let category="همه";
+let cart=[];
+let lastOrderText="";
 
-function money(n){return n.toLocaleString("en-US")+" تومان"}
-function off(a,b){return a&&a>b?Math.round((a-b)/a*100):0}
+/* =========================
+   ابزارها
+========================= */
+
+function money(n){
+return n.toLocaleString("en-US")+" تومان";
+}
+
+function off(a,b){
+return a&&a>b?Math.round((a-b)/a*100):0;
+}
+
+/* =========================
+   دسته‌بندی
+========================= */
 
 function makeCats(){
- let C=["همه",...new Set(P.map(x=>x[0]))];
- document.getElementById("cats").innerHTML=C.map(c=>
- `<button class="${c==category?"active":""}" onclick="category='${c}';show()">${c}</button>`).join("");
+
+let C=["همه",...new Set(P.map(x=>x[0]))];
+
+document.getElementById("cats").innerHTML=C.map(c=>
+
+`<button class="${c==category?"active":""}"
+onclick="category='${c}';show()">${c}</button>`
+
+).join("");
+
 }
+
+/* =========================
+   نمایش محصولات
+========================= */
 
 function show(){
- makeCats();
- let q=document.getElementById("search").value.trim().toLowerCase();
- let list=P.filter(x=>
- (category=="همه"||x[0]==category)&&
- (q==""||(x[0]+" "+x[1]+" "+x[2].map(v=>v[0]).join(" ")).toLowerCase().includes(q))
- );
- document.getElementById("count").innerText=list.length+" محصول";
- document.getElementById("products").innerHTML=list.map((p,i)=>{
- let real=P.indexOf(p);
- return `<div class="card">
- <div class="photo">🛍️</div>
- <span class="cat">${p[0]}</span>
- <div class="name">${p[1]}</div>
- <select id="v${real}" onchange="info(${real})">
- ${p[2].map((v,j)=>`<option value="${j}">${v[0]}</option>`).join("")}
- </select>
- <div id="i${real}"></div>
- <button class="add" onclick="add(${real})">افزودن به سبد خرید 🛒</button>
- </div>`
- }).join("");
- list.forEach(p=>info(P.indexOf(p)));
+
+makeCats();
+
+let q=document.getElementById("search").value.trim().toLowerCase();
+
+let list=P.filter(x=>
+(category=="همه"||x[0]==category)&&
+(q==""||
+(x[0]+" "+x[1]+" "+
+x[2].map(v=>v[0]).join(" "))
+.toLowerCase()
+.includes(q))
+);
+
+document.getElementById("count").innerText=list.length+" محصول";
+
+document.getElementById("products").innerHTML=list.map(p=>{
+
+let real=P.indexOf(p);
+
+return `
+<div class="card">
+
+<div class="photo">🛍️</div>
+
+<span class="cat">${p[0]}</span>
+
+<div class="name">${p[1]}</div>
+
+<select id="v${real}" onchange="info(${real})">
+
+${p[2].map((v,j)=>
+`<option value="${j}">${v[0]}</option>`
+).join("")}
+
+</select>
+
+<div id="i${real}"></div>
+
+<button class="add"
+onclick="add(${real})">
+افزودن به سبد خرید 🛒
+</button>
+
+</div>
+`;
+
+}).join("");
+
+list.forEach(p=>info(P.indexOf(p)));
+
 }
+
+/* =========================
+   قیمت
+========================= */
 
 function info(i){
- let p=P[i],v=p[2][document.getElementById("v"+i).value],d=off(v[1],v[2]);
- document.getElementById("i"+i).innerHTML=
- `<div class="pricebox">
- ${v[1]>v[2]?`<span class="old">${money(v[1])}</span>`:""}
- <span class="price">${money(v[2])}</span>
- ${d?`<span class="off">${d}% تخفیف</span>`:""}
- </div>`;
+
+let p=P[i];
+
+let v=p[2][
+document.getElementById("v"+i).value
+];
+
+let d=off(v[1],v[2]);
+
+document.getElementById("i"+i).innerHTML=
+
+`<div class="pricebox">
+
+${v[1]>v[2]
+?`<span class="old">${money(v[1])}</span>`
+:""}
+
+<span class="price">${money(v[2])}</span>
+
+${d
+?`<span class="off">${d}% تخفیف</span>`
+:""}
+
+</div>`;
+
 }
 
+/* =========================
+   سبد خرید
+========================= */
+
 function add(i){
- let s=document.getElementById("v"+i),v=P[i][2][s.value];
- let key=i+"-"+s.value,x=cart.find(a=>a.key==key);
- if(x)x.qty++;else cart.push({key,i,v:+s.value,qty:1});
- update();openCart();
+
+let s=document.getElementById("v"+i);
+
+let v=P[i][2][s.value];
+
+let key=i+"-"+s.value;
+
+let x=cart.find(a=>a.key==key);
+
+if(x)
+x.qty++;
+else
+cart.push({
+key,
+i,
+v:+s.value,
+qty:1
+});
+
+update();
+openCart();
+
 }
 
 function update(){
- document.getElementById("cartCount").innerText=cart.reduce((a,x)=>a+x.qty,0);
- document.getElementById("cart").innerHTML=cart.length?
- cart.map((x,i)=>{
- let p=P[x.i],v=p[2][x.v];
- return `<div class="item">
- <b>${p[1]}</b><br>${v[0]}<br>${money(v[2])} × ${x.qty}
- <div class="qty">
- <button onclick="change(${i},-1)">−</button>
- ${x.qty}
- <button onclick="change(${i},1)">+</button>
- <button onclick="del(${i})">حذف</button>
- </div>
- </div>`
- }).join(""):"سبد خرید خالی است.";
- let total=cart.reduce((s,x)=>s+P[x.i][2][x.v][2]*x.qty,0);
- document.getElementById("total").innerText="جمع کل: "+money(total);
+
+document.getElementById("cartCount").innerText=
+cart.reduce((a,x)=>a+x.qty,0);
+
+document.getElementById("cart").innerHTML=
+
+cart.length?
+
+cart.map((x,i)=>{
+
+let p=P[x.i];
+
+let v=p[2][x.v];
+
+return `
+
+<div class="item">
+
+<b>${p[1]}</b><br>
+
+${v[0]}<br>
+
+${money(v[2])} × ${x.qty}
+
+<div class="qty">
+
+<button onclick="change(${i},-1)">−</button>
+
+${x.qty}
+
+<button onclick="change(${i},1)">+</button>
+
+<button onclick="del(${i})">حذف</button>
+
+</div>
+
+</div>
+
+`;
+
+}).join("")
+
+:
+
+"سبد خرید خالی است.";
+
+let total=
+
+cart.reduce(
+(s,x)=>
+s+
+P[x.i][2][x.v][2]*x.qty
+,0);
+
+document.getElementById("total").innerText=
+"جمع کل: "+money(total);
+
 }
 
 function change(i,n){
- cart[i].qty+=n;
- if(cart[i].qty<=0)cart.splice(i,1);
- update();
+
+cart[i].qty+=n;
+
+if(cart[i].qty<=0)
+cart.splice(i,1);
+
+update();
+
 }
-function del(i){cart.splice(i,1);update()}
-function openCart(){document.getElementById("drawer").classList.add("show");update()}
-function closeCart(){document.getElementById("drawer").classList.remove("show")}
+
+function del(i){
+
+cart.splice(i,1);
+
+update();
+
+}
+
+function openCart(){
+
+document.getElementById("drawer")
+.classList.add("show");
+
+document.getElementById("orderForm")
+.style.display="block";
+
+document.getElementById("success")
+.classList.remove("show");
+
+update();
+
+}
+
+function closeCart(){
+
+document.getElementById("drawer")
+.classList.remove("show");
+
+}
+
+/* =========================
+   ثبت سفارش
+========================= */
 
 function order(){
- if(!cart.length)return alert("سبد خرید خالی است.");
- let n=document.getElementById("name").value.trim();
- let ph=document.getElementById("phone").value.trim();
- let ad=document.getElementById("address").value.trim();
- if(!n||!ph||!ad)return alert("لطفاً نام، شماره تماس و آدرس را کامل کنید.");
 
- let text="سفارش گالری خورشیدی\n\n";
- text+="نام: "+n+"\nشماره تماس: "+ph+"\nآدرس: "+ad+"\n\nمحصولات:\n";
+if(!cart.length){
 
- cart.forEach(x=>{
- let p=P[x.i],v=p[2][x.v];
- text+=`• ${p[1]} | ${v[0]} | ${x.qty} عدد | ${money(v[2])}\n`;
- });
+alert("سبد خرید خالی است.");
 
- let total=cart.reduce((s,x)=>s+P[x.i][2][x.v][2]*x.qty,0);
- text+="\nجمع کل: "+money(total);
+return;
 
- if(navigator.clipboard)navigator.clipboard.writeText(text);
- alert("سفارش آماده شد و متن آن کپی شد. حالا می‌توانی آن را برای فروشگاه ارسال کنی.");
 }
 
-document.getElementById("search").addEventListener("input",show);
+let n=
+document.getElementById("name")
+.value.trim();
+
+let ph=
+document.getElementById("phone")
+.value.trim();
+
+let ad=
+document.getElementById("address")
+.value.trim();
+
+if(!n||!ph||!ad){
+
+alert(
+"لطفاً نام، شماره تماس و آدرس را کامل کنید."
+);
+
+return;
+
+}
+
+/* متن سفارش */
+
+let text=
+"🛒 سفارش جدید از گالری خورشیدی ☀️\n\n";
+
+text+="👤 نام: "+n+"\n";
+
+text+="📞 شماره تماس: "+ph+"\n";
+
+text+="📍 آدرس: "+ad+"\n";
+
+text+="🚚 هزینه ارسال: رایگان\n\n";
+
+text+="📦 محصولات:\n";
+
+cart.forEach(x=>{
+
+let p=P[x.i];
+
+let v=p[2][x.v];
+
+text+=
+"• "+
+p[1]+
+" | "+
+v[0]+
+" | "+
+x.qty+
+" عدد | "+
+money(v[2])+
+"\n";
+
+});
+
+let total=
+cart.reduce(
+(s,x)=>
+s+
+P[x.i][2][x.v][2]*x.qty
+,0);
+
+text+=
+"\n💰 جمع کل: "+
+money(total);
+
+text+=
+"\n\n🙏 ممنون از خرید شما از گالری خورشیدی ❤️";
+
+lastOrderText=text;
+
+/* نمایش پیام تشکر */
+
+document.getElementById("orderForm")
+.style.display="none";
+
+document.getElementById("success")
+.classList.add("show");
+
+}
+
+/* =========================
+   ارسال به تلگرام
+========================= */
+
+function sendOrderToTelegram(){
+
+if(!lastOrderText)
+return;
+
+/*
+
+تلگرام باز می‌شود و متن سفارش
+آماده داخل پیام قرار می‌گیرد.
+
+مشتری فقط Send را می‌زند.
+
+*/
+
+let url=
+"https://t.me/share/url?url=&text="+
+encodeURIComponent(lastOrderText);
+
+window.open(url,"_blank");
+
+}
+
+/* =========================
+   بازگشت به فروشگاه
+========================= */
+
+function backToStore(){
+
+document.getElementById("drawer")
+.classList.remove("show");
+
+document.getElementById("orderForm")
+.style.display="block";
+
+document.getElementById("success")
+.classList.remove("show");
+
+}
+
+document
+.getElementById("search")
+.addEventListener("input",show);
+
 show();
+
 </script>
 
 </body>
