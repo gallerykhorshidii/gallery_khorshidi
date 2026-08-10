@@ -4,128 +4,500 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>گالری خورشیدی ☀️</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f7f7fb;color:#222;font-family:Tahoma,Arial,sans-serif}
-header{background:linear-gradient(135deg,#6948f5,#a06cff);color:white;padding:25px 15px;position:sticky;top:0;z-index:10;box-shadow:0 4px 15px #0002}
-.wrap{max-width:1150px;margin:auto}
-h1{margin:0;font-size:27px}
-.sub{margin-top:6px;opacity:.9}
-.search{width:100%;padding:14px 17px;border:0;border-radius:14px;margin-top:18px;font-size:15px;outline:0}
-.cats{display:flex;gap:8px;overflow:auto;padding-top:12px}
-.cats button{white-space:nowrap;border:0;border-radius:12px;padding:9px 14px;background:white;color:#555;font-weight:bold}
-.cats button.active{background:#4024d8;color:white}
-main{padding:20px 0 70px}
-.count{color:#777;margin-bottom:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:16px}
-.card{background:white;border:1px solid #eee;border-radius:20px;padding:15px;box-shadow:0 5px 18px #0000000b}
-.photo{height:135px;border-radius:15px;background:#f0f0f4;display:flex;align-items:center;justify-content:center;font-size:42px;color:#aaa}
-.cat{display:inline-block;background:#eeeaff;color:#5a3bdf;border-radius:8px;padding:5px 8px;font-size:11px;margin-top:12px}
-.name{font-size:18px;font-weight:bold;margin:9px 0}
-select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;background:white;font-size:14px}
-.pricebox{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:13px 0}
-.old{text-decoration:line-through;color:#999;font-size:13px}
-.price{font-size:20px;font-weight:bold}
-.off{background:#e8f8ee;color:#168347;padding:5px 7px;border-radius:7px;font-size:11px}
-.add,.checkout,.sendOrder,.backStore{width:100%;border:0;border-radius:11px;padding:12px;color:white;font-weight:bold;font-size:14px;cursor:pointer}
-.add,.checkout{background:#6848ef}
-.sendOrder{background:#229ed9;margin-top:10px}
-.backStore{background:#eee;color:#444;margin-top:10px}
-.cartBtn{position:fixed;left:15px;bottom:15px;background:#6848ef;color:white;border:0;border-radius:50px;padding:14px 20px;font-weight:bold;z-index:20;box-shadow:0 5px 18px #0003}
-.drawer{display:none;position:fixed;inset:0;background:#0008;z-index:30}
-.drawer.show{display:block}
-.panel{position:absolute;right:0;top:0;width:min(430px,94%);height:100%;background:white;padding:20px;overflow:auto}
-.close{float:left;border:0;background:#eee;border-radius:8px;padding:8px}
-.item{padding:12px 0;border-bottom:1px solid #eee}
-.qty{display:flex;gap:8px;align-items:center;margin-top:7px}
-.qty button{border:0;border-radius:7px;padding:6px 11px}
-.total{font-size:20px;font-weight:bold;margin:18px 0}
-input,textarea{width:100%;padding:12px;margin:5px 0;border:1px solid #ddd;border-radius:10px;font-family:inherit}
-.notice{background:#fff8d7;padding:10px;border-radius:10px;font-size:12px;line-height:1.8;margin-bottom:10px}
-.success{display:none;text-align:center;padding:35px 15px}
-.success.show{display:block}
-.successIcon{font-size:55px}
-.success h2{margin:15px 0 8px}
-.success p{line-height:2;color:#666}
+
+body{
+margin:0;
+background:#f7f7fb;
+color:#222;
+font-family:Tahoma,Arial,sans-serif
+}
+
+header{
+background:linear-gradient(135deg,#6948f5,#a06cff);
+color:white;
+padding:25px 15px;
+position:sticky;
+top:0;
+z-index:10;
+box-shadow:0 4px 15px #0002
+}
+
+.wrap{
+max-width:1150px;
+margin:auto
+}
+
+h1{
+margin:0;
+font-size:27px
+}
+
+.sub{
+margin-top:6px;
+opacity:.9
+}
+
+.search{
+width:100%;
+padding:14px 17px;
+border:0;
+border-radius:14px;
+margin-top:18px;
+font-size:15px;
+outline:0
+}
+
+.cats{
+display:flex;
+gap:8px;
+overflow:auto;
+padding-top:12px
+}
+
+.cats button{
+white-space:nowrap;
+border:0;
+border-radius:12px;
+padding:9px 14px;
+background:white;
+color:#555;
+font-weight:bold
+}
+
+.cats button.active{
+background:#4024d8;
+color:white
+}
+
+main{
+padding:20px 0 70px
+}
+
+.count{
+color:#777;
+margin-bottom:15px
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(255px,1fr));
+gap:16px
+}
+
+.card{
+background:white;
+border:1px solid #eee;
+border-radius:20px;
+padding:15px;
+box-shadow:0 5px 18px #0000000b
+}
+
+.photo{
+height:135px;
+border-radius:15px;
+background:#f0f0f4;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:42px;
+color:#aaa
+}
+
+.cat{
+display:inline-block;
+background:#eeeaff;
+color:#5a3bdf;
+border-radius:8px;
+padding:5px 8px;
+font-size:11px;
+margin-top:12px
+}
+
+.name{
+font-size:18px;
+font-weight:bold;
+margin:9px 0
+}
+
+select{
+width:100%;
+padding:11px;
+border:1px solid #ddd;
+border-radius:10px;
+background:white;
+font-size:14px
+}
+
+.pricebox{
+display:flex;
+align-items:center;
+gap:7px;
+flex-wrap:wrap;
+margin:13px 0
+}
+
+.old{
+text-decoration:line-through;
+color:#999;
+font-size:13px
+}
+
+.price{
+font-size:20px;
+font-weight:bold
+}
+
+.off{
+background:#e8f8ee;
+color:#168347;
+padding:5px 7px;
+border-radius:7px;
+font-size:11px
+}
+
+.add,
+.checkout,
+.telegramBtn{
+width:100%;
+border:0;
+border-radius:11px;
+padding:12px;
+color:white;
+font-weight:bold;
+font-size:14px;
+cursor:pointer
+}
+
+.add,
+.checkout{
+background:#6848ef
+}
+
+.telegramBtn{
+background:#229ed9;
+margin-top:10px
+}
+
+.backBtn{
+width:100%;
+border:0;
+border-radius:11px;
+padding:12px;
+background:#eee;
+color:#444;
+font-weight:bold;
+font-size:14px;
+margin-top:10px
+}
+
+.cartBtn{
+position:fixed;
+left:15px;
+bottom:15px;
+background:#6848ef;
+color:white;
+border:0;
+border-radius:50px;
+padding:14px 20px;
+font-weight:bold;
+z-index:20;
+box-shadow:0 5px 18px #0003
+}
+
+.drawer{
+display:none;
+position:fixed;
+inset:0;
+background:#0008;
+z-index:30
+}
+
+.drawer.show{
+display:block
+}
+
+.panel{
+position:absolute;
+right:0;
+top:0;
+width:min(430px,94%);
+height:100%;
+background:white;
+padding:20px;
+overflow:auto
+}
+
+.close{
+float:left;
+border:0;
+background:#eee;
+border-radius:8px;
+padding:8px
+}
+
+.item{
+padding:12px 0;
+border-bottom:1px solid #eee
+}
+
+.qty{
+display:flex;
+gap:8px;
+align-items:center;
+margin-top:7px
+}
+
+.qty button{
+border:0;
+border-radius:7px;
+padding:6px 11px
+}
+
+.total{
+font-size:20px;
+font-weight:bold;
+margin:18px 0
+}
+
+input,
+textarea{
+width:100%;
+padding:12px;
+margin:5px 0;
+border:1px solid #ddd;
+border-radius:10px;
+font-family:inherit
+}
+
+.notice{
+background:#fff8d7;
+padding:10px;
+border-radius:10px;
+font-size:12px;
+line-height:1.8;
+margin-bottom:10px
+}
+
+.success{
+display:none;
+text-align:center;
+padding:30px 10px
+}
+
+.success.show{
+display:block
+}
+
+.successIcon{
+font-size:55px
+}
+
+.success h2{
+margin:12px 0
+}
+
+.success p{
+line-height:2;
+color:#666
+}
+
+@media(max-width:600px){
+
+.grid{
+grid-template-columns:1fr 1fr
+}
+
+.card{
+padding:10px;
+border-radius:15px
+}
+
+.photo{
+height:100px;
+font-size:34px
+}
+
+.name{
+font-size:15px
+}
+
+.price{
+font-size:17px
+}
+
+.add{
+padding:10px 6px;
+font-size:12px
+}
+
+}
+
+@media(max-width:380px){
+
+.grid{
+grid-template-columns:1fr
+}
+
+}
 </style>
 </head>
 
 <body>
 
 <header>
+
 <div class="wrap">
+
 <h1>گالری خورشیدی ☀️</h1>
-<div class="sub">فروشگاه محصولات شوینده و بهداشتی</div>
-<input id="search" class="search" placeholder="🔎 جستجوی محصول، برند، مدل یا سایز...">
-<div id="cats" class="cats"></div>
+
+<div class="sub">
+فروشگاه محصولات شوینده و بهداشتی
 </div>
+
+<input
+id="search"
+class="search"
+placeholder="🔎 جستجوی محصول، برند، مدل یا سایز..."
+>
+
+<div id="cats" class="cats"></div>
+
+</div>
+
 </header>
 
 <main class="wrap">
+
 <div id="count" class="count"></div>
+
 <div id="products" class="grid"></div>
+
 </main>
 
-<button class="cartBtn" onclick="openCart()">🛒 سبد خرید (<span id="cartCount">0</span>)</button>
+<button
+class="cartBtn"
+onclick="openCart()"
+>
+🛒 سبد خرید
+(<span id="cartCount">0</span>)
+</button>
 
-<div id="drawer" class="drawer" onclick="if(event.target===this)closeCart()">
+
+<div
+id="drawer"
+class="drawer"
+onclick="if(event.target===this)closeCart()"
+>
+
 <div class="panel">
 
-<button class="close" onclick="closeCart()">✕</button>
+<button
+class="close"
+onclick="closeCart()"
+>
+✕
+</button>
 
 <h2>سبد خرید 🛒</h2>
 
 <div id="cart"></div>
-<div id="total" class="total"></div>
 
-<div class="notice">
-برای ثبت سفارش، نام، شماره تماس و آدرس را وارد کنید.<br>
-🚚 <b>هزینه ارسال کاملاً رایگان است.</b>
-</div>
+<div id="total" class="total"></div>
 
 <div id="orderForm">
 
-<input id="name" placeholder="نام و نام خانوادگی">
+<div class="notice">
 
-<input id="phone" placeholder="شماره تماس">
+برای ثبت سفارش، نام، شماره تماس و آدرس را وارد کنید.
 
-<textarea id="address" rows="3" placeholder="آدرس"></textarea>
+<br>
 
-<button class="checkout" onclick="order()">
+🚚 <b>هزینه ارسال کاملاً رایگان است.</b>
+
+</div>
+
+<input
+id="name"
+placeholder="نام و نام خانوادگی"
+>
+
+<input
+id="phone"
+placeholder="شماره تماس"
+>
+
+<textarea
+id="address"
+rows="3"
+placeholder="آدرس"
+></textarea>
+
+<button
+class="checkout"
+onclick="order()"
+>
 ثبت سفارش 📦
 </button>
 
 </div>
 
-<div id="success" class="success">
 
-<div class="successIcon">🎉</div>
+<div
+id="success"
+class="success"
+>
 
-<h2>ممنون از خرید شما ❤️</h2>
+<div class="successIcon">
+🎉
+</div>
+
+<h2>
+ممنون از خرید شما ❤️
+</h2>
 
 <p>
-سفارش شما آماده شد.<br>
-برای ارسال سفارش به فروشگاه، روی دکمه زیر بزنید.<br>
+
+سفارش شما آماده شد.
+
+<br>
+
+برای ارسال سفارش به فروشگاه،
+روی دکمه زیر بزنید.
+
+<br>
+
 🚚 <b>ارسال کاملاً رایگان است.</b>
+
 </p>
 
-<button class="sendOrder" onclick="sendOrderToTelegram()">
-📩 ارسال سفارش در تلگرام
+<button
+class="telegramBtn"
+onclick="sendOrderToTelegram()"
+>
+📩 ارسال سفارش برای فروشگاه
 </button>
 
-<button class="backStore" onclick="backToStore()">
+<button
+class="backBtn"
+onclick="backToStore()"
+>
 🔙 بازگشت به فروشگاه
 </button>
 
 </div>
 
 </div>
+
 </div>
+
 
 <script>
 
 /* =========================
-   محصولات فروشگاه
+   محصولات
 ========================= */
 
 const P=[
@@ -391,188 +763,269 @@ let category="همه";
 let cart=[];
 let lastOrderText="";
 
-/* =========================
-   ابزارها
-========================= */
 
 function money(n){
+
 return n.toLocaleString("en-US")+" تومان";
+
 }
+
 
 function off(a,b){
-return a&&a>b?Math.round((a-b)/a*100):0;
+
+return a&&a>b
+?Math.round((a-b)/a*100)
+:0;
+
 }
 
-/* =========================
-   دسته‌بندی
-========================= */
 
 function makeCats(){
 
-let C=["همه",...new Set(P.map(x=>x[0]))];
+let C=[
+"همه",
+...new Set(P.map(x=>x[0]))
+];
 
-document.getElementById("cats").innerHTML=C.map(c=>
+document.getElementById("cats").innerHTML=
 
-`<button class="${c==category?"active":""}"
-onclick="category='${c}';show()">${c}</button>`
+C.map(c=>
+
+`<button
+class="${c==category?"active":""}"
+onclick="category='${c}';show()"
+>${c}</button>`
 
 ).join("");
 
 }
 
-/* =========================
-   نمایش محصولات
-========================= */
 
 function show(){
 
 makeCats();
 
-let q=document.getElementById("search").value.trim().toLowerCase();
+let q=
+document
+.getElementById("search")
+.value
+.trim()
+.toLowerCase();
 
 let list=P.filter(x=>
+
 (category=="همه"||x[0]==category)&&
-(q==""||
-(x[0]+" "+x[1]+" "+
-x[2].map(v=>v[0]).join(" "))
+
+(
+q==""||
+
+(
+x[0]+" "+
+x[1]+" "+
+x[2].map(v=>v[0]).join(" ")
+)
 .toLowerCase()
-.includes(q))
+.includes(q)
+
+)
 );
 
-document.getElementById("count").innerText=list.length+" محصول";
 
-document.getElementById("products").innerHTML=list.map(p=>{
+document.getElementById("count").innerText=
+list.length+" محصول";
+
+
+document.getElementById("products").innerHTML=
+
+list.map(p=>{
 
 let real=P.indexOf(p);
 
 return `
+
 <div class="card">
 
 <div class="photo">🛍️</div>
 
-<span class="cat">${p[0]}</span>
+<span class="cat">
+${p[0]}
+</span>
 
-<div class="name">${p[1]}</div>
+<div class="name">
+${p[1]}
+</div>
 
-<select id="v${real}" onchange="info(${real})">
+<select
+id="v${real}"
+onchange="info(${real})"
+>
 
 ${p[2].map((v,j)=>
-`<option value="${j}">${v[0]}</option>`
+`<option value="${j}">
+${v[0]}
+</option>`
 ).join("")}
 
 </select>
 
 <div id="i${real}"></div>
 
-<button class="add"
-onclick="add(${real})">
+<button
+class="add"
+onclick="add(${real})"
+>
 افزودن به سبد خرید 🛒
 </button>
 
 </div>
+
 `;
 
 }).join("");
 
-list.forEach(p=>info(P.indexOf(p)));
+
+list.forEach(p=>
+info(P.indexOf(p))
+);
 
 }
 
-/* =========================
-   قیمت
-========================= */
 
 function info(i){
 
 let p=P[i];
 
-let v=p[2][
-document.getElementById("v"+i).value
-];
+let select=
+document.getElementById("v"+i);
 
-let d=off(v[1],v[2]);
+if(!select)return;
+
+let v=
+p[2][select.value];
+
+let d=
+off(v[1],v[2]);
+
 
 document.getElementById("i"+i).innerHTML=
 
 `<div class="pricebox">
 
-${v[1]>v[2]
-?`<span class="old">${money(v[1])}</span>`
-:""}
+${
+v[1]>v[2]
+?
+`<span class="old">
+${money(v[1])}
+</span>`
+:""
+}
 
-<span class="price">${money(v[2])}</span>
+<span class="price">
+${money(v[2])}
+</span>
 
-${d
-?`<span class="off">${d}% تخفیف</span>`
-:""}
+${
+d
+?
+`<span class="off">
+${d}% تخفیف
+</span>`
+:""
+}
 
 </div>`;
 
 }
 
-/* =========================
-   سبد خرید
-========================= */
 
 function add(i){
 
-let s=document.getElementById("v"+i);
+let s=
+document.getElementById("v"+i);
 
-let v=P[i][2][s.value];
+let v=
+P[i][2][s.value];
 
-let key=i+"-"+s.value;
+let key=
+i+"-"+s.value;
 
-let x=cart.find(a=>a.key==key);
+let x=
+cart.find(a=>a.key==key);
 
-if(x)
+
+if(x){
+
 x.qty++;
-else
+
+}else{
+
 cart.push({
-key,
-i,
+key:key,
+i:i,
 v:+s.value,
 qty:1
 });
+
+}
+
 
 update();
 openCart();
 
 }
 
+
 function update(){
 
 document.getElementById("cartCount").innerText=
-cart.reduce((a,x)=>a+x.qty,0);
+
+cart.reduce(
+(a,x)=>a+x.qty,
+0
+);
+
 
 document.getElementById("cart").innerHTML=
 
-cart.length?
+cart.length
+
+?
 
 cart.map((x,i)=>{
 
 let p=P[x.i];
 
-let v=p[2][x.v];
+let v=P[x.i][2][x.v];
 
 return `
 
 <div class="item">
 
-<b>${p[1]}</b><br>
+<b>${p[1]}</b>
 
-${v[0]}<br>
+<br>
+
+${v[0]}
+
+<br>
 
 ${money(v[2])} × ${x.qty}
 
 <div class="qty">
 
-<button onclick="change(${i},-1)">−</button>
+<button onclick="change(${i},-1)">
+−
+</button>
 
 ${x.qty}
 
-<button onclick="change(${i},1)">+</button>
+<button onclick="change(${i},1)">
++
+</button>
 
-<button onclick="del(${i})">حذف</button>
+<button onclick="del(${i})">
+حذف
+</button>
 
 </div>
 
@@ -586,29 +1039,39 @@ ${x.qty}
 
 "سبد خرید خالی است.";
 
+
 let total=
 
 cart.reduce(
+
 (s,x)=>
 s+
 P[x.i][2][x.v][2]*x.qty
+
 ,0);
 
+
 document.getElementById("total").innerText=
+
 "جمع کل: "+money(total);
 
 }
+
 
 function change(i,n){
 
 cart[i].qty+=n;
 
-if(cart[i].qty<=0)
+if(cart[i].qty<=0){
+
 cart.splice(i,1);
+
+}
 
 update();
 
 }
+
 
 function del(i){
 
@@ -618,31 +1081,34 @@ update();
 
 }
 
+
 function openCart(){
 
-document.getElementById("drawer")
+document
+.getElementById("drawer")
 .classList.add("show");
 
-document.getElementById("orderForm")
+document
+.getElementById("orderForm")
 .style.display="block";
 
-document.getElementById("success")
+document
+.getElementById("success")
 .classList.remove("show");
 
 update();
 
 }
 
+
 function closeCart(){
 
-document.getElementById("drawer")
+document
+.getElementById("drawer")
 .classList.remove("show");
 
 }
 
-/* =========================
-   ثبت سفارش
-========================= */
 
 function order(){
 
@@ -654,17 +1120,25 @@ return;
 
 }
 
+
 let n=
-document.getElementById("name")
-.value.trim();
+document
+.getElementById("name")
+.value
+.trim();
 
 let ph=
-document.getElementById("phone")
-.value.trim();
+document
+.getElementById("phone")
+.value
+.trim();
 
 let ad=
-document.getElementById("address")
-.value.trim();
+document
+.getElementById("address")
+.value
+.trim();
+
 
 if(!n||!ph||!ad){
 
@@ -676,26 +1150,42 @@ return;
 
 }
 
-/* متن سفارش */
 
 let text=
 "🛒 سفارش جدید از گالری خورشیدی ☀️\n\n";
 
-text+="👤 نام: "+n+"\n";
 
-text+="📞 شماره تماس: "+ph+"\n";
+text+=
+"👤 نام: "+
+n+
+"\n";
 
-text+="📍 آدرس: "+ad+"\n";
 
-text+="🚚 هزینه ارسال: رایگان\n\n";
+text+=
+"📞 شماره تماس: "+
+ph+
+"\n";
 
-text+="📦 محصولات:\n";
+
+text+=
+"📍 آدرس: "+
+ad+
+"\n";
+
+
+text+=
+"🚚 هزینه ارسال: رایگان\n\n";
+
+
+text+=
+"📦 محصولات:\n";
+
 
 cart.forEach(x=>{
 
 let p=P[x.i];
 
-let v=p[2][x.v];
+let v=P[x.i][2][x.v];
 
 text+=
 "• "+
@@ -710,78 +1200,100 @@ money(v[2])+
 
 });
 
+
 let total=
+
 cart.reduce(
+
 (s,x)=>
 s+
 P[x.i][2][x.v][2]*x.qty
+
 ,0);
+
 
 text+=
 "\n💰 جمع کل: "+
 money(total);
 
+
 text+=
 "\n\n🙏 ممنون از خرید شما از گالری خورشیدی ❤️";
 
+
 lastOrderText=text;
 
-/* نمایش پیام تشکر */
 
-document.getElementById("orderForm")
+document
+.getElementById("orderForm")
 .style.display="none";
 
-document.getElementById("success")
+
+document
+.getElementById("success")
 .classList.add("show");
 
 }
 
-/* =========================
-   ارسال به تلگرام
-========================= */
 
 function sendOrderToTelegram(){
 
-if(!lastOrderText)
+if(!lastOrderText){
+
+alert("هنوز سفارشی ثبت نشده است.");
+
 return;
-
-/*
-
-تلگرام باز می‌شود و متن سفارش
-آماده داخل پیام قرار می‌گیرد.
-
-مشتری فقط Send را می‌زند.
-
-*/
-
-let url=
-"https://t.me/share/url?url=&text="+
-encodeURIComponent(lastOrderText);
-
-window.open(url,"_blank");
 
 }
 
-/* =========================
-   بازگشت به فروشگاه
-========================= */
+
+const telegramUsername=
+"soroush_khorshidi";
+
+
+const message=
+encodeURIComponent(lastOrderText);
+
+
+const telegramUrl=
+"https://t.me/"+
+telegramUsername+
+"?text="+
+message;
+
+
+window.open(
+telegramUrl,
+"_blank"
+);
+
+}
+
 
 function backToStore(){
 
-document.getElementById("drawer")
+document
+.getElementById("drawer")
 .classList.remove("show");
 
-document.getElementById("orderForm")
+document
+.getElementById("orderForm")
 .style.display="block";
 
-document.getElementById("success")
+document
+.getElementById("success")
 .classList.remove("show");
 
 }
 
+
 document
 .getElementById("search")
-.addEventListener("input",show);
+.addEventListener(
+"input",
+show
+);
+
 
 show();
 
