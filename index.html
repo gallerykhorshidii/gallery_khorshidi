@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>گالری خورشیدی</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#222;font-family:Tahoma,Arial,sans-serif}
+.wrap{max-width:900px;margin:auto;padding:16px}.hero{background:linear-gradient(135deg,#6c4cff,#a184ff);color:#fff;border-radius:24px;padding:24px;box-shadow:0 10px 30px #0001}
+h1{margin:0 0 6px;font-size:27px}.hero p{margin:0;opacity:.9}
+.search{width:100%;margin-top:18px;padding:14px 16px;border:0;border-radius:15px;font-size:16px;outline:0}
+h2{font-size:20px;margin:24px 0 12px}.cats{display:flex;gap:8px;overflow:auto;padding-bottom:4px}
+.cat{border:0;background:#fff;border-radius:13px;padding:10px 14px;white-space:nowrap;font-size:14px}.cat.active{background:#6c4cff;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.card{background:#fff;border-radius:18px;padding:12px;box-shadow:0 5px 18px #0000000c}
+.pic{height:145px;border-radius:13px;background:#f0efff;display:flex;align-items:center;justify-content:center;font-size:46px}
+.name{font-weight:bold;line-height:1.6;margin:10px 0 6px}.old{text-decoration:line-through;color:#999;font-size:13px}.price{color:#5336db;font-size:18px;font-weight:800;margin-top:3px}
+.badge{display:inline-block;margin-top:7px;background:#e7f7ed;color:#168247;border-radius:8px;padding:4px 7px;font-size:11px}
+.empty{grid-column:1/-1;text-align:center;padding:30px;color:#777}
+footer{text-align:center;color:#888;font-size:12px;padding:28px 0}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="hero">
+<h1>🛍️ گالری خورشیدی</h1>
+<p>فروش محصولات شوینده و بهداشتی</p>
+<input id="search" class="search" placeholder="🔎 اسم محصول را جستجو کنید...">
+</section>
+<h2>📦 دسته‌بندی‌ها</h2><div id="cats" class="cats"></div>
+<h2>🛒 محصولات</h2><div id="products" class="grid"></div>
+<footer>گالری خورشیدی • فروش محصولات شوینده و بهداشتی</footer>
+</div>
+<script>
+const cats=[["همه","همه"],["محصولات کودک","کودک"],["پوشک کودک","پوشک کودک"],["پوشک بزرگسال","پوشک بزرگسال"],["دستمال مرطوب","دستمال مرطوب"],["شامپو","شامپو"],["شوینده لباس","شوینده لباس"],["مایع دست","مایع دست"]];
+const products=[
+["پوشک کودک","پوشک کودک","👶"],["پوشک بزرگسال","پوشک بزرگسال","🧓"],["دستمال مرطوب کودک","دستمال مرطوب","🧻"],["دستمال مرطوب بزرگسال","دستمال مرطوب","🧻"],["شامپو کودک","شامپو","🧴"],["مایع لباسشویی کودک","شوینده لباس","🫧"],["نرم‌کننده لباس کودک","شوینده لباس","🌸"],["مایع دستشویی","مایع دست","🧼"]];
+let selected="همه";
+function catsRender(){catsEl.innerHTML=cats.map(x=>`<button class="cat ${selected===x[1]?"active":""}" onclick="selected='${x[1]}';render()">${x[0]}</button>`).join("")}
+function render(){catsRender();let q=search.value.trim().toLowerCase();let a=products.filter(p=>(selected==="همه"||p[1]===selected)&&(!q||p[0].toLowerCase().includes(q)));productsEl.innerHTML=a.length?a.map(p=>`<div class="card"><div class="pic">${p[2]}</div><div class="name">${p[0]}</div><div class="price">قیمت را وارد کنید</div></div>`).join(""):`<div class="empty">محصولی پیدا نشد 🔍</div>`}
+const catsEl=document.getElementById("cats"),productsEl=document.getElementById("products"),search=document.getElementById("search");search.oninput=render;render();
+</script>
+</body>
+</html>
