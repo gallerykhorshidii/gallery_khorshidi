@@ -1,44 +1,307 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>گالری خورشیدی</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#222;font-family:Tahoma,Arial,sans-serif}
-.wrap{max-width:900px;margin:auto;padding:16px}.hero{background:linear-gradient(135deg,#6c4cff,#a184ff);color:#fff;border-radius:24px;padding:24px;box-shadow:0 10px 30px #0001}
-h1{margin:0 0 6px;font-size:27px}.hero p{margin:0;opacity:.9}
-.search{width:100%;margin-top:18px;padding:14px 16px;border:0;border-radius:15px;font-size:16px;outline:0}
-h2{font-size:20px;margin:24px 0 12px}.cats{display:flex;gap:8px;overflow:auto;padding-bottom:4px}
-.cat{border:0;background:#fff;border-radius:13px;padding:10px 14px;white-space:nowrap;font-size:14px}.cat.active{background:#6c4cff;color:#fff}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.card{background:#fff;border-radius:18px;padding:12px;box-shadow:0 5px 18px #0000000c}
-.pic{height:145px;border-radius:13px;background:#f0efff;display:flex;align-items:center;justify-content:center;font-size:46px}
-.name{font-weight:bold;line-height:1.6;margin:10px 0 6px}.old{text-decoration:line-through;color:#999;font-size:13px}.price{color:#5336db;font-size:18px;font-weight:800;margin-top:3px}
-.badge{display:inline-block;margin-top:7px;background:#e7f7ed;color:#168247;border-radius:8px;padding:4px 7px;font-size:11px}
-.empty{grid-column:1/-1;text-align:center;padding:30px;color:#777}
-footer{text-align:center;color:#888;font-size:12px;padding:28px 0}
-@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>گالری خورشیدی</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f7f7f7;
+      color: #222;
+    }
+
+    header {
+      background: #ffffff;
+      padding: 22px 15px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,.08);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      margin: 0 0 15px;
+      font-size: 28px;
+    }
+
+    #search {
+      width: 100%;
+      max-width: 600px;
+      padding: 13px 18px;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 15px;
+      background: white;
+    }
+
+    .category-btn {
+      border: 0;
+      background: #eeeeee;
+      padding: 10px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+
+    .category-btn.active {
+      background: #222;
+      color: white;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 20px 15px 50px;
+    }
+
+    .section-title {
+      margin: 10px 0 20px;
+      font-size: 22px;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+    }
+
+    .product {
+      background: white;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 3px 12px rgba(0,0,0,.07);
+    }
+
+    .product-icon {
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 55px;
+      background: #fafafa;
+      border-radius: 12px;
+      margin-bottom: 15px;
+    }
+
+    .product h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .sizes {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 12px;
+    }
+
+    .old-price {
+      color: #888;
+      text-decoration: line-through;
+      font-size: 14px;
+    }
+
+    .price {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 4px;
+    }
+
+    .discount {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: #ffe4e4;
+      color: #c00;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 40px;
+      color: #777;
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      background: white;
+      color: #777;
+    }
+  </style>
 </head>
+
 <body>
-<div class="wrap">
-<section class="hero">
-<h1>🛍️ گالری خورشیدی</h1>
-<p>فروش محصولات شوینده و بهداشتی</p>
-<input id="search" class="search" placeholder="🔎 اسم محصول را جستجو کنید...">
-</section>
-<h2>📦 دسته‌بندی‌ها</h2><div id="cats" class="cats"></div>
-<h2>🛒 محصولات</h2><div id="products" class="grid"></div>
-<footer>گالری خورشیدی • فروش محصولات شوینده و بهداشتی</footer>
+
+<header>
+  <h1>🛍️ گالری خورشیدی</h1>
+  <input
+    type="text"
+    id="search"
+    placeholder="🔎 اسم محصول را جستجو کنید..."
+  >
+</header>
+
+<div class="categories">
+  <button class="category-btn active" onclick="filterCategory('all', this)">همه</button>
+  <button class="category-btn" onclick="filterCategory('baby-diaper', this)">👶 پوشک کودک</button>
+  <button class="category-btn" onclick="filterCategory('adult-diaper', this)">👴 پوشک بزرگسال</button>
 </div>
+
+<main>
+
+  <h2 class="section-title">محصولات</h2>
+
+  <div class="products" id="products">
+
+    <!-- پوشک کودک -->
+
+    <div class="product" data-category="baby-diaper" data-name="پوشک مای بی بی چسبی">
+      <div class="product-icon">👶</div>
+      <h3>پوشک مای‌بی‌بی چسبی</h3>
+      <div class="sizes">سایز: ۲، ۳، ۴، ۵، ۶</div>
+      <div class="old-price">قیمت اصلی: ۸۵۰٬۰۰۰ تومان</div>
+      <div class="price">۸۳۰٬۰۰۰ تومان</div>
+      <span class="discount">تخفیف ویژه</span>
+    </div>
+
+    <div class="product" data-category="baby-diaper" data-name="پوشک مای بی بی شورتی">
+      <div class="product-icon">🩲</div>
+      <h3>پوشک مای‌بی‌بی شورتی</h3>
+      <div class="sizes">سایز: ۴، ۵، ۶، ۷</div>
+      <div class="old-price">قیمت اصلی: ۸۷۵٬۰۰۰ تومان</div>
+      <div class="price">۸۵۰٬۰۰۰ تومان</div>
+      <span class="discount">تخفیف ویژه</span>
+    </div>
+
+    <div class="product" data-category="baby-diaper" data-name="پوشک کودک مولفیکس">
+      <div class="product-icon">👶</div>
+      <h3>پوشک کودک مولفیکس</h3>
+      <div class="sizes">
+        سایز ۳: ۶۵۰٬۰۰۰ تومان<br>
+        سایز ۴: ۷۹۰٬۰۰۰ تومان<br>
+        سایز ۵: <b>۸۳۰٬۰۰۰ تومان</b><br>
+        سایز ۶: <b>۸۳۰٬۰۰۰ تومان</b>
+      </div>
+      <div class="old-price">سایز ۵ و ۶: ۸۵۰٬۰۰۰ تومان</div>
+      <span class="discount">تخفیف سایز ۵ و ۶</span>
+    </div>
+
+    <div class="product" data-category="baby-diaper" data-name="پوشک کودک کانفی">
+      <div class="product-icon">👶</div>
+      <h3>پوشک کودک کانفی</h3>
+      <div class="sizes">
+        سایز ۱: ۱٬۱۵۰٬۰۰۰ تومان<br>
+        سایز ۲: ۱٬۱۵۰٬۰۰۰ تومان<br>
+        سایز ۴: <b>۱٬۲۵۰٬۰۰۰ تومان</b><br>
+        سایز ۵: <b>۱٬۲۵۰٬۰۰۰ تومان</b><br>
+        سایز ۶: <b>۱٬۲۵۰٬۰۰۰ تومان</b>
+      </div>
+      <div class="old-price">سایز ۴، ۵ و ۶: ۱٬۴۵۰٬۰۰۰ تومان</div>
+      <span class="discount">تخفیف سایز ۴، ۵ و ۶</span>
+    </div>
+
+    <!-- پوشک بزرگسال -->
+
+    <div class="product" data-category="adult-diaper" data-name="پوشک بزرگسال ایزی لایف چسبی">
+      <div class="product-icon">🧓</div>
+      <h3>پوشک بزرگسال ایزی‌لایف چسبی</h3>
+      <div class="sizes">سایز: Medium و Large</div>
+      <div class="old-price">قیمت اصلی: ۱٬۱۰۰٬۰۰۰ تومان</div>
+      <div class="price">۱٬۰۸۵٬۰۰۰ تومان</div>
+      <span class="discount">تخفیف ویژه</span>
+    </div>
+
+    <div class="product" data-category="adult-diaper" data-name="پوشک بزرگسال ایزی لایف شورتی">
+      <div class="product-icon">🩲</div>
+      <h3>پوشک بزرگسال ایزی‌لایف شورتی</h3>
+      <div class="sizes">سایز: Medium و Large</div>
+      <div class="old-price">قیمت اصلی: ۸۵۹٬۰۰۰ تومان</div>
+      <div class="price">۸۵۰٬۰۰۰ تومان</div>
+      <span class="discount">تخفیف ویژه</span>
+    </div>
+
+    <div class="product" data-category="adult-diaper" data-name="پوشک بزرگسال کانفی چسبی">
+      <div class="product-icon">🧓</div>
+      <h3>پوشک بزرگسال کانفی چسبی</h3>
+      <div class="price">۸۵۰٬۰۰۰ تومان</div>
+      <span class="discount">قیمت ویژه</span>
+    </div>
+
+  </div>
+
+  <div class="no-results" id="noResults">
+    محصولی پیدا نشد 😕
+  </div>
+
+</main>
+
+<footer>
+  گالری خورشیدی ❤️
+</footer>
+
 <script>
-const cats=[["همه","همه"],["محصولات کودک","کودک"],["پوشک کودک","پوشک کودک"],["پوشک بزرگسال","پوشک بزرگسال"],["دستمال مرطوب","دستمال مرطوب"],["شامپو","شامپو"],["شوینده لباس","شوینده لباس"],["مایع دست","مایع دست"]];
-const products=[
-["پوشک کودک","پوشک کودک","👶"],["پوشک بزرگسال","پوشک بزرگسال","🧓"],["دستمال مرطوب کودک","دستمال مرطوب","🧻"],["دستمال مرطوب بزرگسال","دستمال مرطوب","🧻"],["شامپو کودک","شامپو","🧴"],["مایع لباسشویی کودک","شوینده لباس","🫧"],["نرم‌کننده لباس کودک","شوینده لباس","🌸"],["مایع دستشویی","مایع دست","🧼"]];
-let selected="همه";
-function catsRender(){catsEl.innerHTML=cats.map(x=>`<button class="cat ${selected===x[1]?"active":""}" onclick="selected='${x[1]}';render()">${x[0]}</button>`).join("")}
-function render(){catsRender();let q=search.value.trim().toLowerCase();let a=products.filter(p=>(selected==="همه"||p[1]===selected)&&(!q||p[0].toLowerCase().includes(q)));productsEl.innerHTML=a.length?a.map(p=>`<div class="card"><div class="pic">${p[2]}</div><div class="name">${p[0]}</div><div class="price">قیمت را وارد کنید</div></div>`).join(""):`<div class="empty">محصولی پیدا نشد 🔍</div>`}
-const catsEl=document.getElementById("cats"),productsEl=document.getElementById("products"),search=document.getElementById("search");search.oninput=render;render();
+  const search = document.getElementById("search");
+  const products = document.querySelectorAll(".product");
+  const noResults = document.getElementById("noResults");
+
+  let currentCategory = "all";
+
+  function filterCategory(category, button) {
+    currentCategory = category;
+
+    document.querySelectorAll(".category-btn").forEach(btn => {
+      btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+    showProducts();
+  }
+
+  function showProducts() {
+    const text = search.value.trim().toLowerCase();
+    let visible = 0;
+
+    products.forEach(product => {
+      const name = product.dataset.name.toLowerCase();
+      const category = product.dataset.category;
+
+      const matchesSearch = name.includes(text);
+      const matchesCategory =
+        currentCategory === "all" || category === currentCategory;
+
+      if (matchesSearch && matchesCategory) {
+        product.style.display = "block";
+        visible++;
+      } else {
+        product.style.display = "none";
+      }
+    });
+
+    noResults.style.display = visible === 0 ? "block" : "none";
+  }
+
+  search.addEventListener("input", showProducts);
 </script>
+
 </body>
 </html>
