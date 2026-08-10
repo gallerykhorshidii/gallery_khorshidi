@@ -765,18 +765,14 @@ let lastOrderText="";
 
 
 function money(n){
-
 return n.toLocaleString("en-US")+" تومان";
-
 }
 
 
 function off(a,b){
-
 return a&&a>b
 ?Math.round((a-b)/a*100)
 :0;
-
 }
 
 
@@ -954,9 +950,7 @@ cart.find(a=>a.key==key);
 
 
 if(x){
-
 x.qty++;
-
 }else{
 
 cart.push({
@@ -967,7 +961,6 @@ qty:1
 });
 
 }
-
 
 update();
 openCart();
@@ -1063,9 +1056,7 @@ function change(i,n){
 cart[i].qty+=n;
 
 if(cart[i].qty<=0){
-
 cart.splice(i,1);
-
 }
 
 update();
@@ -1076,7 +1067,6 @@ update();
 function del(i){
 
 cart.splice(i,1);
-
 update();
 
 }
@@ -1115,11 +1105,9 @@ function order(){
 if(!cart.length){
 
 alert("سبد خرید خالی است.");
-
 return;
 
 }
-
 
 let n=
 document
@@ -1154,28 +1142,23 @@ return;
 let text=
 "🛒 سفارش جدید از گالری خورشیدی ☀️\n\n";
 
-
 text+=
 "👤 نام: "+
 n+
 "\n";
-
 
 text+=
 "📞 شماره تماس: "+
 ph+
 "\n";
 
-
 text+=
 "📍 آدرس: "+
 ad+
 "\n";
 
-
 text+=
 "🚚 هزینه ارسال: رایگان\n\n";
-
 
 text+=
 "📦 محصولات:\n";
@@ -1216,7 +1199,6 @@ text+=
 "\n💰 جمع کل: "+
 money(total);
 
-
 text+=
 "\n\n🙏 ممنون از خرید شما از گالری خورشیدی ❤️";
 
@@ -1236,31 +1218,37 @@ document
 }
 
 
+/* =========================================
+   تلگرام فروشگاه
+   آیدی جدید:
+   @gallery_khorshidii
+========================================= */
+
 function sendOrderToTelegram(){
 
 if(!lastOrderText){
 
 alert("هنوز سفارشی ثبت نشده است.");
-
 return;
 
 }
 
-
 const telegramUsername=
-"soroush_khorshidi";
-
+"gallery_khorshidii";
 
 const message=
 encodeURIComponent(lastOrderText);
 
+/*
+   لینک مستقیم چت با فروشگاه
+   همراه با متن آماده سفارش
+*/
 
 const telegramUrl=
 "https://t.me/"+
 telegramUsername+
 "?text="+
 message;
-
 
 window.open(
 telegramUrl,
@@ -1294,10 +1282,9 @@ document
 show
 );
 
-
 show();
 
 </script>
 
 </body>
-</html>
+   </html>
