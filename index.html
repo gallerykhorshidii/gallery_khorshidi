@@ -81,6 +81,15 @@ color:#777;
 margin-bottom:15px
 }
 
+.status{
+background:#fff8d7;
+padding:12px;
+border-radius:12px;
+margin-bottom:15px;
+display:none;
+line-height:1.8
+}
+
 .grid{
 display:grid;
 grid-template-columns:repeat(auto-fill,minmax(255px,1fr));
@@ -304,6 +313,22 @@ line-height:2;
 color:#666
 }
 
+.loading{
+text-align:center;
+padding:50px 10px;
+font-size:18px;
+color:#666
+}
+
+.error{
+background:#ffe7e7;
+color:#a40000;
+padding:15px;
+border-radius:12px;
+line-height:2;
+margin:20px 0
+}
+
 @media(max-width:600px){
 
 .grid{
@@ -371,9 +396,15 @@ placeholder="🔎 جستجوی محصول، برند، مدل یا سایز..."
 
 <main class="wrap">
 
+<div id="status" class="status"></div>
+
 <div id="count" class="count"></div>
 
-<div id="products" class="grid"></div>
+<div id="products" class="grid">
+<div class="loading">
+در حال دریافت محصولات... ⏳
+</div>
+</div>
 
 </main>
 
@@ -420,7 +451,7 @@ onclick="closeCart()"
 </div>
 
 <input
-id="name"
+id="customerName"
 placeholder="نام و نام خانوادگی"
 >
 
@@ -494,361 +525,474 @@ onclick="backToStore()"
 </div>
 
 
+<!-- Supabase -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 
-/* =========================
-   محصولات
-========================= */
+/* =====================================================
+   اتصال به Supabase
+===================================================== */
 
-const P=[
+const SUPABASE_URL =
+"https://ljeijoyexqmpxbjkhckp.supabase.co";
 
-["پوشک کودک","مای‌بی‌بی چسبی",[
-["سایز 2",850000,830000],
-["سایز 3",850000,830000],
-["سایز 4",850000,830000],
-["سایز 5",850000,830000],
-["سایز 6",850000,830000]
-]],
+const SUPABASE_KEY =
+"sb_publishable_u-5mtVhXLjwWBH4nGj5uFg_VYALRD5C";
 
-["پوشک کودک","مای‌بی‌بی شورتی",[
-["سایز 4",875000,850000],
-["سایز 5",875000,850000],
-["سایز 6",875000,850000],
-["سایز 7",875000,850000]
-]],
+const supabaseClient =
+window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
 
-["پوشک کودک","مای‌بی‌بی",[
-["سایز 3",0,790000],
-["سایز 4",0,790000]
-]],
 
-["پوشک کودک","مولفیکس",[
-["سایز 3",0,650000],
-["سایز 4",0,790000],
-["سایز 5",850000,830000],
-["سایز 6",850000,830000]
-]],
+/* =====================================================
+   متغیرها
+===================================================== */
 
-["پوشک کودک","کانفی",[
-["سایز 1",0,1150000],
-["سایز 2",0,1150000],
-["سایز 4",1450000,1250000],
-["سایز 5",1450000,1250000],
-["سایز 6",1450000,1250000]
-]],
+let P = [];
 
-["پوشک بزرگسال","ایزی‌لایف چسبی",[
-["سایز M",1100000,1085000],
-["سایز L",1100000,1085000]
-]],
+let category = "همه";
 
-["پوشک بزرگسال","ایزی‌لایف شورتی",[
-["سایز M",859000,850000],
-["سایز L",859000,850000]
-]],
+let cart = [];
 
-["پوشک بزرگسال","کانفی چسبی",[
-["مدل",965000,850000]
-]],
+let lastOrderText = "";
 
-["مایع ظرفشویی","پریل",[
-["4 لیتری",778000,770000],
-["1 لیتری",228000,225000]
-]],
 
-["مایع ظرفشویی","دورتو",[
-["4 لیتری",778000,775000],
-["1 لیتری",214000,210000]
-]],
+/* =====================================================
+   تشخیص نام ستون‌ها
+===================================================== */
 
-["مایع لباسشویی","پرسیل",[
-["3 لیتری",817000,810000]
-]],
+function findField(row, names){
 
-["خوشبوکننده","لاتراس شاخک‌دار",[
-["مدل 1 - 100ml",790000,650000],
-["مدل 2 - 100ml",630000,550000]
-]],
+for(const name of names){
 
-["خوشبوکننده","کارافیو شاخک‌دار",[
-["100ml",535000,490000]
-]],
+if(
+Object.prototype.hasOwnProperty.call(
+row,
+name
+)
+){
+return row[name];
+}
 
-["خوشبوکننده","Astonish مایع",[
-["آبی",0,398000],
-["صورتی",0,398000]
-]],
+}
 
-["خوشبوکننده","Comfort مایع",[
-["مدل",238000,235000]
-]],
+return null;
 
-["رسوب‌زدا","رافونه ایرانی",[
-["مدل",271000,269000]
-]],
+}
 
-["رسوب‌زدا","پورچوز خارجی",[
-["مدل",550000,480000]
-]],
 
-["چربی‌زدا","Astonish",[
-["مدل",290000,286000]
-]],
+/* =====================================================
+   تبدیل محصولات Supabase به ساختار سایت
+===================================================== */
 
-["چربی‌زدا","Cif",[
-["فومی",380000,370000],
-["معمولی",346000,342000]
-]],
+function prepareProducts(rows){
 
-["شیشه‌شور","Astonish",[
-["مدل",219000,216000]
-]],
+const result = [];
 
-["شیشه‌شور","Attack",[
-["مدل",133000,131000]
-]],
+rows.forEach(row=>{
 
-["شیشه‌شور","Rapido",[
-["مدل",164000,161000]
-]],
+const cat =
+findField(
+row,
+[
+"category",
+"categories",
+"دسته",
+"دسته‌بندی"
+]
+);
 
-["شیشه‌شور","Active",[
-["مدل",145000,143000]
-]],
+const name =
+findField(
+row,
+[
+"name",
+"product_name",
+"title",
+"نام",
+"نام محصول"
+]
+);
 
-["شیشه‌شور","رافونه",[
-["مدل",199000,197000]
-]],
+const variant =
+findField(
+row,
+[
+"variant",
+"model",
+"size",
+"option",
+"مدل",
+"سایز"
+]
+);
 
-["شیشه‌شور","Cif",[
-["مدل",175000,169000]
-]],
+const price =
+findField(
+row,
+[
+"price",
+"original_price",
+"old_price",
+"قیمت"
+]
+);
 
-["کرم دست و صورت","آرکو کاسه‌ای",[
-["مدل",375000,330000]
-]],
+const sale =
+findField(
+row,
+[
+"sale_price",
+"discount_price",
+"selling_price",
+"final_price",
+"قیمت فروش"
+]
+);
 
-["کرم دست و صورت","شون آووکادو",[
-["مدل",295000,290000]
-]],
 
-["کرم دست و صورت","شون بادام‌زمینی و بابونه",[
-["مدل",270000,265000]
-]],
+/*
+اگر قیمت فروش وجود نداشت،
+قیمت اصلی به عنوان قیمت فروش استفاده می‌شود.
+*/
 
-["کرم دست و صورت","مای آلوئه‌ورا",[
-["مدل",300000,295000]
-]],
+let finalPrice =
+Number(
+sale ?? price ?? 0
+);
 
-["کرم دست و صورت","مای روغن جوجوبا",[
-["مدل",290000,280000]
-]],
+let originalPrice =
+Number(
+price ?? 0
+);
 
-["کرم دست و صورت","الیو",[
-["مدل",295000,280000]
-]],
 
-["کرم دست و صورت","نیوآ",[
-["مدل",450000,420000]
-]],
+/*
+اگر قیمت اصلی صفر بود،
+قیمت فروش را نمایش می‌دهیم.
+*/
 
-["کرم دست و صورت","هیمالیا",[
-["مدل",385000,350000]
-]],
+if(
+!originalPrice ||
+originalPrice < finalPrice
+){
+originalPrice = 0;
+}
 
-["مام","آمبرلا",[
-["مدل",428000,415000]
-]],
 
-["مام","مای کرمی",[
-["مدل",343000,338000]
-]],
+/*
+هر ردیف جدول یک گزینه محصول است.
+*/
 
-["مام","رکسونا صابونی",[
-["مدل",638000,595000]
-]],
+let existing =
+result.find(
+x=>
+x.category===String(cat ?? "") &&
+x.name===String(name ?? "")
+);
 
-["مام","مای مایع",[
-["مدل",295000,285000]
-]],
 
-["مام","شون",[
-["مدل",303000,295000]
-]],
+if(!existing){
 
-["مام","نیوآ",[
-["مدل",535000,480000]
-]],
+existing={
+category:String(cat ?? "سایر"),
+name:String(name ?? "محصول"),
+variants:[]
+};
 
-["مام","ژیلت",[
-["مدل",570000,495000]
-]],
+result.push(existing);
 
-["مام","ویت یو",[
-["مدل",215000,210000]
-]],
+}
 
-["مام","سینره",[
-["مدل",280000,270000]
-]],
 
-["مام","بیول",[
-["مدل",386000,350000]
-]],
+existing.variants.push({
 
-["آرایش و ابرو","ریمل",[
-["مدل",680000,580000]
-]],
+label:
+String(
+variant ??
+"مدل"
+),
 
-["آرایش و ابرو","ژل ابرو Morley",[
-["مدل",189000,145000]
-]],
+original:
+originalPrice,
 
-["آرایش و ابرو","صابون ابرو Morley",[
-["مدل",195000,145000]
-]],
+sale:
+finalPrice
 
-["دستمال کاغذی","کیولین",[
-["250 برگ - 4 عددی",729000,725000]
-]],
+});
 
-["دستمال کاغذی","فول تایم",[
-["200 برگ - 5 عددی",0,484000],
-["250 برگ - 8 عددی",1185000,1177000],
-["250 برگ - تکی",155000,152000]
-]],
+});
 
-["دستمال کاغذی","بیتا",[
-["100 برگ - 10 عددی",727000,710000]
-]],
 
-["دستمال کاغذی","پاپیا",[
-["250 برگ - 8 عددی",1355000,1345000]
-]],
+return result;
 
-["دستمال کاغذی","تنو",[
-["250 برگ - تکی",154000,152000]
-]],
+}
 
-["رنگ مو و اکسیدان","رنگ مو GB",[
-["مدل",380000,290000]
-]],
 
-["رنگ مو و اکسیدان","اکسیدان",[
-["150ml - 6%",145000,120000],
-["150ml - 9%",145000,120000],
-["750ml - 6%",438000,390000],
-["750ml - 9%",438000,390000]
-]],
+/* =====================================================
+   دریافت محصولات از Supabase
+===================================================== */
 
-["آرایش","مداد چشم مشکی",[
-["VD",215000,145000],
-["کالیستا",215000,145000],
-["اوریفلیم",215000,145000]
-]],
+async function loadProducts(){
 
-["شوینده‌ها","مایع سفیدکننده تاپ",[
-["1 لیتری",67000,65000]
-]],
+try{
 
-["کیسه زباله","کوالا - کیسه زباله رولی",[
-["بزرگ",559000,380000],
-["متوسط",559000,380000],
-["کوچک",559000,380000]
-]]
+showStatus(
+"در حال دریافت محصولات از فروشگاه... ⏳",
+false
+);
 
-];
 
-let category="همه";
-let cart=[];
-let lastOrderText="";
+const {
+data,
+error
+} =
+await supabaseClient
+.from("products")
+.select("*")
+.order("category");
 
+
+if(error){
+
+throw error;
+
+}
+
+
+if(!data || !data.length){
+
+document.getElementById("products").innerHTML=
+
+`
+<div class="error">
+
+هیچ محصولی در جدول products پیدا نشد.
+
+</div>
+`;
+
+document.getElementById("count").innerText="0 محصول";
+
+return;
+
+}
+
+
+P =
+prepareProducts(data);
+
+
+showStatus("",false);
+
+show();
+
+
+}catch(error){
+
+console.error(error);
+
+document.getElementById("products").innerHTML=
+
+`
+<div class="error">
+
+❌ اتصال به Supabase انجام نشد.
+
+<br><br>
+
+خطا:
+
+${escapeHtml(error.message || "Unknown error")}
+
+<br><br>
+
+اگر جدول products باز است ولی این پیام را می‌بینی،
+احتمالاً Policy خواندن جدول باید تنظیم شود.
+
+</div>
+`;
+
+}
+
+}
+
+
+/* =====================================================
+   امنیت متن
+===================================================== */
+
+function escapeHtml(text){
+
+return String(text)
+.replace(/&/g,"&amp;")
+.replace(/</g,"&lt;")
+.replace(/>/g,"&gt;")
+.replace(/"/g,"&quot;")
+.replace(/'/g,"&#039;");
+
+}
+
+
+/* =====================================================
+   وضعیت
+===================================================== */
+
+function showStatus(text,show){
+
+const el =
+document.getElementById("status");
+
+el.innerText=text;
+
+el.style.display =
+show && text
+? "block"
+: "none";
+
+}
+
+
+/* =====================================================
+   قیمت
+===================================================== */
 
 function money(n){
-return n.toLocaleString("en-US")+" تومان";
+
+return Number(n || 0)
+.toLocaleString("en-US")
++" تومان";
+
 }
 
+
+/* =====================================================
+   تخفیف
+===================================================== */
 
 function off(a,b){
-return a&&a>b
-?Math.round((a-b)/a*100)
+
+return a && a>b
+? Math.round(
+((a-b)/a)*100
+)
 :0;
+
 }
 
+
+/* =====================================================
+   دسته‌بندی‌ها
+===================================================== */
 
 function makeCats(){
 
 let C=[
+
 "همه",
-...new Set(P.map(x=>x[0]))
+
+...new Set(
+P.map(x=>x.category)
+)
+
 ];
+
 
 document.getElementById("cats").innerHTML=
 
-C.map(c=>
+C.map(c=>`
 
-`<button
-class="${c==category?"active":""}"
-onclick="category='${c}';show()"
->${c}</button>`
+<button
+class="${c===category?"active":""}"
+onclick="category=${JSON.stringify(c)};show()"
+>
 
-).join("");
+${escapeHtml(c)}
+
+</button>
+
+`).join("");
 
 }
 
+
+/* =====================================================
+   نمایش محصولات
+===================================================== */
 
 function show(){
 
 makeCats();
 
-let q=
+
+let q =
 document
 .getElementById("search")
 .value
 .trim()
 .toLowerCase();
 
-let list=P.filter(x=>
 
-(category=="همه"||x[0]==category)&&
+let list =
+P.filter(p=>{
+
+const text =
+
+p.category+
+" "+
+p.name+
+" "+
+p.variants
+.map(v=>v.label)
+.join(" ");
+
+
+return
+
+(category==="همه" ||
+p.category===category)
+
+&&
 
 (
-q==""||
-
-(
-x[0]+" "+
-x[1]+" "+
-x[2].map(v=>v[0]).join(" ")
-)
-.toLowerCase()
-.includes(q)
-
-)
+!q ||
+text.toLowerCase().includes(q)
 );
+
+});
 
 
 document.getElementById("count").innerText=
-list.length+" محصول";
+
+list.length+
+" محصول";
 
 
 document.getElementById("products").innerHTML=
 
-list.map(p=>{
+list.map((p,index)=>{
 
-let real=P.indexOf(p);
+const real =
+P.indexOf(p);
 
 return `
 
 <div class="card">
 
-<div class="photo">🛍️</div>
+<div class="photo">
+🛍️
+</div>
 
 <span class="cat">
-${p[0]}
+${escapeHtml(p.category)}
 </span>
 
 <div class="name">
-${p[1]}
+${escapeHtml(p.name)}
 </div>
 
 <select
@@ -856,11 +1000,13 @@ id="v${real}"
 onchange="info(${real})"
 >
 
-${p[2].map((v,j)=>
-`<option value="${j}">
-${v[0]}
-</option>`
-).join("")}
+${p.variants.map((v,j)=>`
+
+<option value="${j}">
+${escapeHtml(v.label)}
+</option>
+
+`).join("")}
 
 </select>
 
@@ -880,93 +1026,146 @@ onclick="add(${real})"
 }).join("");
 
 
-list.forEach(p=>
-info(P.indexOf(p))
+list.forEach(
+p=>info(P.indexOf(p))
 );
 
 }
 
 
+/* =====================================================
+   نمایش قیمت
+===================================================== */
+
 function info(i){
 
-let p=P[i];
+const p=P[i];
 
-let select=
+if(!p)return;
+
+
+const select =
 document.getElementById("v"+i);
 
 if(!select)return;
 
-let v=
-p[2][select.value];
 
-let d=
-off(v[1],v[2]);
+const v =
+p.variants[
+Number(select.value)
+];
+
+
+if(!v)return;
+
+
+const discount =
+off(
+v.original,
+v.sale
+);
 
 
 document.getElementById("i"+i).innerHTML=
 
-`<div class="pricebox">
+`
+
+<div class="pricebox">
 
 ${
-v[1]>v[2]
+v.original>v.sale
 ?
-`<span class="old">
-${money(v[1])}
-</span>`
+
+`
+<span class="old">
+${money(v.original)}
+</span>
+`
+
 :""
 }
 
 <span class="price">
-${money(v[2])}
+${money(v.sale)}
 </span>
 
 ${
-d
+discount
 ?
-`<span class="off">
-${d}% تخفیف
-</span>`
+
+`
+<span class="off">
+${discount}% تخفیف
+</span>
+`
+
 :""
 }
 
-</div>`;
+</div>
+
+`;
 
 }
 
 
+/* =====================================================
+   افزودن به سبد
+===================================================== */
+
 function add(i){
 
-let s=
+const select =
 document.getElementById("v"+i);
 
-let v=
-P[i][2][s.value];
-
-let key=
-i+"-"+s.value;
-
-let x=
-cart.find(a=>a.key==key);
+if(!select)return;
 
 
-if(x){
-x.qty++;
+const variantIndex =
+Number(select.value);
+
+
+const key =
+i+"-"+variantIndex;
+
+
+let item =
+cart.find(
+x=>x.key===key
+);
+
+
+if(item){
+
+item.qty++;
+
 }else{
 
 cart.push({
+
 key:key,
+
 i:i,
-v:+s.value,
+
+v:variantIndex,
+
 qty:1
+
 });
 
 }
 
+
 update();
+
 openCart();
 
 }
 
+
+/* =====================================================
+   سبد خرید
+===================================================== */
 
 function update(){
 
@@ -986,23 +1185,27 @@ cart.length
 
 cart.map((x,i)=>{
 
-let p=P[x.i];
+const p=P[x.i];
 
-let v=P[x.i][2][x.v];
+const v=p.variants[x.v];
+
 
 return `
 
 <div class="item">
 
-<b>${p[1]}</b>
+<b>
+${escapeHtml(p.name)}
+</b>
 
 <br>
 
-${v[0]}
+${escapeHtml(v.label)}
 
 <br>
 
-${money(v[2])} × ${x.qty}
+${money(v.sale)}
+ × ${x.qty}
 
 <div class="qty">
 
@@ -1033,44 +1236,64 @@ ${x.qty}
 "سبد خرید خالی است.";
 
 
-let total=
+const total =
 
 cart.reduce(
 
-(s,x)=>
-s+
-P[x.i][2][x.v][2]*x.qty
+(sum,x)=>
+
+sum+
+P[x.i].variants[x.v].sale*
+x.qty
 
 ,0);
 
 
 document.getElementById("total").innerText=
 
-"جمع کل: "+money(total);
+"جمع کل: "+
+money(total);
 
 }
 
+
+/* =====================================================
+   تغییر تعداد
+===================================================== */
 
 function change(i,n){
 
-cart[i].qty+=n;
+cart[i].qty += n;
+
 
 if(cart[i].qty<=0){
+
 cart.splice(i,1);
+
 }
+
 
 update();
 
 }
 
+
+/* =====================================================
+   حذف
+===================================================== */
 
 function del(i){
 
 cart.splice(i,1);
+
 update();
 
 }
 
+
+/* =====================================================
+   باز کردن سبد
+===================================================== */
 
 function openCart(){
 
@@ -1078,18 +1301,25 @@ document
 .getElementById("drawer")
 .classList.add("show");
 
+
 document
 .getElementById("orderForm")
 .style.display="block";
+
 
 document
 .getElementById("success")
 .classList.remove("show");
 
+
 update();
 
 }
 
+
+/* =====================================================
+   بستن سبد
+===================================================== */
 
 function closeCart(){
 
@@ -1100,35 +1330,45 @@ document
 }
 
 
+/* =====================================================
+   ثبت سفارش
+===================================================== */
+
 function order(){
 
 if(!cart.length){
 
-alert("سبد خرید خالی است.");
+alert(
+"سبد خرید خالی است."
+);
+
 return;
 
 }
 
-let n=
+
+const n =
 document
-.getElementById("name")
+.getElementById("customerName")
 .value
 .trim();
 
-let ph=
+
+const ph =
 document
 .getElementById("phone")
 .value
 .trim();
 
-let ad=
+
+const ad =
 document
 .getElementById("address")
 .value
 .trim();
 
 
-if(!n||!ph||!ad){
+if(!n || !ph || !ad){
 
 alert(
 "لطفاً نام، شماره تماس و آدرس را کامل کنید."
@@ -1139,67 +1379,80 @@ return;
 }
 
 
-let text=
+let text =
+
 "🛒 سفارش جدید از گالری خورشیدی ☀️\n\n";
 
-text+=
+
+text +=
 "👤 نام: "+
 n+
 "\n";
 
-text+=
+
+text +=
 "📞 شماره تماس: "+
 ph+
 "\n";
 
-text+=
+
+text +=
 "📍 آدرس: "+
 ad+
 "\n";
 
-text+=
+
+text +=
 "🚚 هزینه ارسال: رایگان\n\n";
 
-text+=
+
+text +=
 "📦 محصولات:\n";
 
 
 cart.forEach(x=>{
 
-let p=P[x.i];
+const p=P[x.i];
 
-let v=P[x.i][2][x.v];
+const v=p.variants[x.v];
 
-text+=
+
+text +=
+
 "• "+
-p[1]+
+p.name+
 " | "+
-v[0]+
+v.label+
 " | "+
 x.qty+
 " عدد | "+
-money(v[2])+
+money(v.sale)+
 "\n";
 
 });
 
 
-let total=
+const total =
 
 cart.reduce(
 
-(s,x)=>
-s+
-P[x.i][2][x.v][2]*x.qty
+(sum,x)=>
+
+sum+
+P[x.i].variants[x.v].sale*
+x.qty
 
 ,0);
 
 
-text+=
+text +=
+
 "\n💰 جمع کل: "+
 money(total);
 
-text+=
+
+text +=
+
 "\n\n🙏 ممنون از خرید شما از گالری خورشیدی ❤️";
 
 
@@ -1218,37 +1471,40 @@ document
 }
 
 
-/* =========================================
-   تلگرام فروشگاه
-   آیدی جدید:
-   @gallery_khorshidii
-========================================= */
+/* =====================================================
+   ارسال به تلگرام
+===================================================== */
 
 function sendOrderToTelegram(){
 
 if(!lastOrderText){
 
-alert("هنوز سفارشی ثبت نشده است.");
+alert(
+"هنوز سفارشی ثبت نشده است."
+);
+
 return;
 
 }
 
-const telegramUsername=
+
+const telegramUsername =
 "gallery_khorshidii";
 
-const message=
-encodeURIComponent(lastOrderText);
 
-/*
-   لینک مستقیم چت با فروشگاه
-   همراه با متن آماده سفارش
-*/
+const message =
+encodeURIComponent(
+lastOrderText
+);
 
-const telegramUrl=
+
+const telegramUrl =
+
 "https://t.me/"+
 telegramUsername+
 "?text="+
 message;
+
 
 window.open(
 telegramUrl,
@@ -1258,15 +1514,21 @@ telegramUrl,
 }
 
 
+/* =====================================================
+   بازگشت
+===================================================== */
+
 function backToStore(){
 
 document
 .getElementById("drawer")
 .classList.remove("show");
 
+
 document
 .getElementById("orderForm")
 .style.display="block";
+
 
 document
 .getElementById("success")
@@ -1275,6 +1537,10 @@ document
 }
 
 
+/* =====================================================
+   جستجو
+===================================================== */
+
 document
 .getElementById("search")
 .addEventListener(
@@ -1282,9 +1548,14 @@ document
 show
 );
 
-show();
+
+/* =====================================================
+   شروع سایت
+===================================================== */
+
+loadProducts();
 
 </script>
 
 </body>
-   </html>
+</html>
