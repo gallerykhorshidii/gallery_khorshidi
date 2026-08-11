@@ -1,8 +1,11 @@
-<!DOCTYPE html><html lang="fa" dir="rtl">
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>گالری خورشیدی ☀️</title><style>
+<title>گالری خورشیدی ☀️</title>
+
+<style>
 *{box-sizing:border-box}
 
 body{
@@ -179,6 +182,12 @@ cursor:pointer
 .add,
 .checkout{
 background:#6848ef
+}
+
+.add:active,
+.checkout:active,
+.telegramBtn:active{
+transform:scale(.98)
 }
 
 .telegramBtn{
@@ -381,91 +390,152 @@ grid-template-columns:1fr
 }
 
 }
-</style></head><body><header><div class="wrap"><h1>گالری خورشیدی ☀️</h1><div class="sub">
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="wrap">
+
+<h1>گالری خورشیدی ☀️</h1>
+
+<div class="sub">
 فروشگاه محصولات شوینده و بهداشتی
-</div><input
+</div>
+
+<input
 id="search"
 class="search"
 type="search"
 placeholder="🔎 جستجوی محصول، برند، مدل یا سایز..."
+>
 
-«»
+<div id="cats" class="cats"></div>
 
-<div id="cats" class="cats"></div></div></header><main class="wrap"><div id="count" class="count">
+</div>
+</header>
+
+
+<main class="wrap">
+
+<div id="count" class="count">
 در حال دریافت محصولات...
-</div><div id="products" class="grid"><div class="loading">
+</div>
+
+<div id="products" class="grid">
+
+<div class="loading">
 در حال دریافت محصولات... ⏳
-</div></div></main><button
+</div>
+
+</div>
+
+</main>
+
+
+<button
 id="cartButton"
 class="cartBtn"
 type="button"
-
-«»
-
+>
 🛒 سبد خرید
 (<span id="cartCount">0</span>)
 </button>
 
-<div id="drawer" class="drawer"><div class="panel"><button
+
+<div id="drawer" class="drawer">
+
+<div class="panel">
+
+<button
 id="closeCart"
 class="close"
 type="button"
-
-«»
-
+>
 ✕
 </button>
 
-<h2>سبد خرید 🛒</h2><div id="cart"></div><div id="total" class="total">
+<h2>سبد خرید 🛒</h2>
+
+<div id="cart"></div>
+
+<div id="total" class="total">
 جمع کل: 0 تومان
-</div><div id="orderForm"><div class="notice">برای ثبت سفارش، نام، شماره تماس و آدرس را وارد کنید.
+</div>
 
-<br>🚚 <b>هزینه ارسال کاملاً رایگان است.</b>
 
-</div><input
+<div id="orderForm">
+
+<div class="notice">
+
+برای ثبت سفارش، نام، شماره تماس و آدرس را وارد کنید.
+
+<br>
+
+🚚 <b>هزینه ارسال کاملاً رایگان است.</b>
+
+</div>
+
+<input
 id="customerName"
+type="text"
 placeholder="نام و نام خانوادگی"
-
-«»
+>
 
 <input
 id="phone"
+type="tel"
 placeholder="شماره تماس"
-
-«»
+>
 
 <textarea
 id="address"
 rows="3"
 placeholder="آدرس"
-></textarea><button
+></textarea>
+
+<button
 id="checkoutButton"
 class="checkout"
 type="button"
-
-«»
-
+>
 ثبت سفارش 📦
 </button>
 
-</div><div id="success" class="success"><div class="successIcon">
-🎉
-</div><h2>
-ممنون از خرید شما ❤️
-</h2><p>سفارش شما آماده شد.
+</div>
 
-<br>برای ارسال سفارش به فروشگاه،
+
+<div id="success" class="success">
+
+<div class="successIcon">
+🎉
+</div>
+
+<h2>
+ممنون از خرید شما ❤️
+</h2>
+
+<p>
+
+سفارش شما آماده شد.
+
+<br>
+
+برای ارسال سفارش به فروشگاه،
 روی دکمه زیر بزنید.
 
-<br>🚚 <b>ارسال کاملاً رایگان است.</b>
+<br>
 
-</p><button
+🚚 <b>ارسال کاملاً رایگان است.</b>
+
+</p>
+
+<button
 id="telegramButton"
 class="telegramBtn"
 type="button"
-
-«»
-
+>
 📩 ارسال سفارش برای فروشگاه
 </button>
 
@@ -473,17 +543,23 @@ type="button"
 id="backButton"
 class="backBtn"
 type="button"
-
-«»
-
+>
 🔙 بازگشت به فروشگاه
 </button>
 
-</div></div></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+</div>
 
-/* =====================================================
-   تنظیمات Supabase
-===================================================== */
+</div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+/* ================================
+   SUPABASE
+================================ */
 
 const SUPABASE_URL =
 "https://ljeijoyexqmpxbjkhckp.supabase.co";
@@ -498,9 +574,9 @@ SUPABASE_KEY
 );
 
 
-/* =====================================================
-   متغیرهای اصلی
-===================================================== */
+/* ================================
+   متغیرها
+================================ */
 
 let productsData = [];
 
@@ -511,9 +587,9 @@ let cart = [];
 let lastOrderText = "";
 
 
-/* =====================================================
-   گرفتن المان‌های صفحه
-===================================================== */
+/* ================================
+   عناصر صفحه
+================================ */
 
 const productsBox =
 document.getElementById("products");
@@ -546,9 +622,9 @@ const successBox =
 document.getElementById("success");
 
 
-/* =====================================================
+/* ================================
    امنیت HTML
-===================================================== */
+================================ */
 
 function escapeHtml(value){
 
@@ -562,20 +638,50 @@ return String(value ?? "")
 }
 
 
-/* =====================================================
-   پیدا کردن مقدار ستون
-===================================================== */
+/* ================================
+   تبدیل عدد
+================================ */
+
+function cleanNumber(value){
+
+if(typeof value==="number"){
+return value;
+}
+
+if(value===null || value===undefined){
+return 0;
+}
+
+let text=String(value)
+.trim()
+.replace(/[۰-۹]/g,function(d){
+return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);
+})
+.replace(/[٬,]/g,"")
+.replace(/ تومان/g,"")
+.replace(/\s/g,"");
+
+const number=Number(text);
+
+return Number.isFinite(number)
+?number
+:0;
+
+}
+
+
+/* ================================
+   پیدا کردن ستون
+================================ */
 
 function getValue(row,names){
 
 for(const name of names){
 
 if(
-Object.prototype.hasOwnProperty.call(row,name)
-&&
-row[name] !== null
-&&
-row[name] !== undefined
+Object.prototype.hasOwnProperty.call(row,name) &&
+row[name]!==null &&
+row[name]!==undefined
 ){
 
 return row[name];
@@ -589,9 +695,9 @@ return "";
 }
 
 
-/* =====================================================
-   تشخیص فیلدهای محصولات
-===================================================== */
+/* ================================
+   اطلاعات محصول
+================================ */
 
 function getCategory(row){
 
@@ -645,7 +751,7 @@ getValue(row,[
 
 function getOriginalPrice(row){
 
-return Number(
+return cleanNumber(
 getValue(row,[
 "price",
 "original_price",
@@ -654,14 +760,14 @@ getValue(row,[
 "قیمت",
 "قیمت اصلی"
 ])
-) || 0;
+);
 
 }
 
 
 function getSalePrice(row){
 
-return Number(
+return cleanNumber(
 getValue(row,[
 "sale_price",
 "discount_price",
@@ -671,20 +777,20 @@ getValue(row,[
 "قیمت فروش",
 "قیمت تخفیف"
 ])
-) || 0;
+);
 
 }
 
 
-/* =====================================================
-   آماده‌سازی محصولات
-===================================================== */
+/* ================================
+   آماده‌سازی
+================================ */
 
 function prepareProducts(rows){
 
 const result=[];
 
-for(const row of rows){
+rows.forEach(row=>{
 
 let category=getCategory(row);
 
@@ -695,12 +801,6 @@ let variant=getVariant(row);
 let original=getOriginalPrice(row);
 
 let sale=getSalePrice(row);
-
-
-/*
-اگر نام ستون‌ها کمی متفاوت باشد،
-از مقدارهای موجود در ردیف استفاده می‌کنیم.
-*/
 
 if(!category){
 category="سایر";
@@ -714,31 +814,24 @@ if(!variant){
 variant="مدل";
 }
 
-if(!sale && original){
+if(!sale){
 sale=original;
 }
 
-if(!original || original<sale){
-original=0;
+if(!original){
+original=sale;
 }
 
 
 /*
-پیدا کردن محصول موجود
+اگر یک محصول چند سایز/مدل داشته باشد
+همه آنها داخل همان کارت قرار می‌گیرند.
 */
 
-let product=
-result.find(
-item=>
-item.category===category
-&&
+let product=result.find(item=>
+item.category===category &&
 item.name===name
 );
-
-
-/*
-اگر محصول جدید است
-*/
 
 if(!product){
 
@@ -754,30 +847,36 @@ result.push(product);
 
 
 /*
-اضافه کردن مدل/سایز
+جلوگیری از تکرار مدل
 */
 
+const alreadyExists=
+product.variants.some(v=>
+v.label===variant &&
+v.original===original &&
+v.sale===sale
+);
+
+if(!alreadyExists){
+
 product.variants.push({
-
 label:variant,
-
 original:original,
-
 sale:sale
-
 });
 
 }
 
+});
 
 return result;
 
 }
 
 
-/* =====================================================
-   درصد تخفیف
-===================================================== */
+/* ================================
+   تخفیف
+================================ */
 
 function getDiscount(original,sale){
 
@@ -798,58 +897,59 @@ return 0;
 }
 
 
-/* =====================================================
-   نمایش قیمت
-===================================================== */
+/* ================================
+   قیمت
+================================ */
 
 function money(value){
 
-return Number(value || 0)
+return cleanNumber(value)
 .toLocaleString("en-US")
 +" تومان";
 
 }
 
 
-/* =====================================================
-   ساخت دسته‌بندی‌ها
-===================================================== */
+/* ================================
+   دسته‌بندی
+================================ */
 
 function renderCategories(){
 
-if(!catsBox){
-return;
-}
+catsBox.innerHTML="";
 
 const categories=[
 "همه",
-...new Set(
-productsData.map(
-product=>product.category
+...Array.from(
+new Set(
+productsData
+.map(product=>product.category)
+.filter(Boolean)
 )
 )
 ];
 
-catsBox.innerHTML="";
 
-categories.forEach(cat=>{
+categories.forEach(category=>{
 
 const button=
 document.createElement("button");
 
 button.type="button";
 
-button.textContent=cat;
+button.textContent=category;
 
-if(cat===selectedCategory){
+if(category===selectedCategory){
+
 button.classList.add("active");
+
 }
 
 button.addEventListener(
 "click",
-function(){
+()=>{
 
-selectedCategory=cat;
+selectedCategory=category;
 
 renderProducts();
 
@@ -863,9 +963,9 @@ catsBox.appendChild(button);
 }
 
 
-/* =====================================================
-   نمایش قیمت یک محصول
-===================================================== */
+/* ================================
+   قیمت کارت
+================================ */
 
 function renderPrice(productIndex){
 
@@ -909,7 +1009,6 @@ variant.sale
 let html="";
 
 if(
-variant.original>0 &&
 variant.original>variant.sale
 ){
 
@@ -942,29 +1041,23 @@ priceBox.innerHTML=html;
 }
 
 
-/* =====================================================
+/* ================================
    نمایش محصولات
-===================================================== */
+================================ */
 
 function renderProducts(){
-
-if(!productsBox){
-return;
-}
 
 renderCategories();
 
 const query=
-searchBox
-?
-searchBox.value.trim().toLowerCase()
-:"";
+searchBox.value
+.trim()
+.toLowerCase();
 
 const visible=
 productsData.filter(product=>{
 
-const text=
-(
+const text=(
 product.category+
 " "+
 product.name+
@@ -975,8 +1068,7 @@ product.variants
 ).toLowerCase();
 
 const categoryOK=
-selectedCategory==="همه"
-||
+selectedCategory==="همه" ||
 product.category===selectedCategory;
 
 const searchOK=
@@ -1098,7 +1190,9 @@ renderPrice(index);
 
 addButton.addEventListener(
 "click",
-function(){
+function(event){
+
+event.preventDefault();
 
 addToCart(index);
 
@@ -1121,15 +1215,11 @@ renderPrice(index);
 }
 
 
-/* =====================================================
-   دریافت محصولات از Supabase
-===================================================== */
+/* ================================
+   دریافت Supabase
+================================ */
 
 async function loadProducts(){
-
-if(!productsBox){
-return;
-}
 
 productsBox.innerHTML=`
 <div class="loading">
@@ -1143,10 +1233,7 @@ countBox.textContent=
 
 try{
 
-if(
-!window.supabase ||
-!supabaseClient
-){
+if(!window.supabase){
 
 throw new Error(
 "کتابخانه Supabase بارگذاری نشده است."
@@ -1155,28 +1242,29 @@ throw new Error(
 }
 
 
-const response=
-await supabaseClient
+const {
+data,
+error
+}=await supabaseClient
 .from("products")
 .select("*");
 
 
-if(response.error){
+if(error){
 
-throw response.error;
+throw error;
 
 }
 
 
 const rows=
-Array.isArray(response.data)
-?
-response.data
+Array.isArray(data)
+?data
 :[];
 
 
 console.log(
-"Products from Supabase:",
+"Supabase rows:",
 rows
 );
 
@@ -1185,6 +1273,10 @@ if(rows.length===0){
 
 productsData=[];
 
+selectedCategory="همه";
+
+renderCategories();
+
 countBox.textContent="0 محصول";
 
 productsBox.innerHTML=`
@@ -1192,8 +1284,6 @@ productsBox.innerHTML=`
 هنوز محصولی در جدول products پیدا نشد.
 </div>
 `;
-
-renderCategories();
 
 return;
 
@@ -1204,16 +1294,10 @@ productsData=
 prepareProducts(rows);
 
 
-console.log(
-"Prepared products:",
-productsData
-);
-
-
 if(!productsData.length){
 
 throw new Error(
-"داده دریافت شد اما هیچ محصول قابل نمایشی ساخته نشد."
+"محصولات دریافت شدند اما قابل نمایش نیستند."
 );
 
 }
@@ -1231,47 +1315,41 @@ console.error(
 error
 );
 
-countBox.textContent=
-"خطا در دریافت محصولات";
-
 productsBox.innerHTML=`
-
 <div class="error">
 
 ❌ دریافت محصولات با خطا مواجه شد.
 
 <br><br>
 
-<b>خطای واقعی:</b>
+<b>خطا:</b>
 
 <br>
 
 ${escapeHtml(
-error && error.message
-?
-error.message
-:
+error?.message ||
 "خطای نامشخص"
 )}
 
 <br><br>
 
-اگر این پیام مربوط به permission یا RLS باشد،
-تنها همان Policy خواندن جدول را بررسی می‌کنیم؛
-محصولاتت حذف نشده‌اند.
+اگر خطا مربوط به RLS یا permission باشد،
+Policy خواندن جدول products را بررسی می‌کنیم.
 
 </div>
-
 `;
 
-}
+countBox.textContent=
+"خطا در دریافت محصولات";
 
 }
 
+}
 
-/* =====================================================
-   سبد خرید
-===================================================== */
+
+/* ================================
+   افزودن به سبد
+================================ */
 
 function addToCart(productIndex){
 
@@ -1279,8 +1357,13 @@ const product=
 productsData[productIndex];
 
 if(!product){
+
+alert("محصول پیدا نشد.");
+
 return;
+
 }
+
 
 const select=
 document.getElementById(
@@ -1288,19 +1371,39 @@ document.getElementById(
 );
 
 if(!select){
+
+alert("مدل یا سایز محصول پیدا نشد.");
+
 return;
+
 }
+
 
 const variantIndex=
 Number(select.value);
 
+if(
+!product.variants[variantIndex]
+){
+
+alert("مدل یا سایز انتخاب‌شده پیدا نشد.");
+
+return;
+
+}
+
+
 const key=
-productIndex+"-"+variantIndex;
+productIndex+
+"-"+
+variantIndex;
+
 
 const existing=
-cart.find(
-item=>item.key===key
+cart.find(item=>
+item.key===key
 );
+
 
 if(existing){
 
@@ -1322,6 +1425,7 @@ qty:1
 
 }
 
+
 updateCart();
 
 openCart();
@@ -1329,17 +1433,17 @@ openCart();
 }
 
 
-/* =====================================================
-   به‌روزرسانی سبد
-===================================================== */
+/* ================================
+   سبد خرید
+================================ */
 
 function updateCart(){
 
 const totalCount=
 cart.reduce(
 (sum,item)=>
-sum+item.qty
-,0
+sum+item.qty,
+0
 );
 
 cartCountBox.textContent=
@@ -1348,8 +1452,11 @@ String(totalCount);
 
 if(!cart.length){
 
-cartBox.innerHTML=
-"سبد خرید خالی است.";
+cartBox.innerHTML=`
+<div class="empty">
+سبد خرید خالی است 🛒
+</div>
+`;
 
 totalBox.textContent=
 "جمع کل: 0 تومان";
@@ -1368,17 +1475,24 @@ cart.forEach(
 (item,index)=>{
 
 const product=
-productsData[
-item.productIndex
-];
+productsData[item.productIndex];
+
+if(!product){
+return;
+}
 
 const variant=
-product.variants[
-item.variantIndex
-];
+product.variants[item.variantIndex];
 
-total+=
-variant.sale*item.qty;
+if(!variant){
+return;
+}
+
+const lineTotal=
+variant.sale*
+item.qty;
+
+total+=lineTotal;
 
 
 const div=
@@ -1388,7 +1502,9 @@ div.className="item";
 
 div.innerHTML=`
 
-<b>${escapeHtml(product.name)}</b>
+<b>
+${escapeHtml(product.name)}
+</b>
 
 <br>
 
@@ -1425,7 +1541,6 @@ data-delete="${index}"
 </button>
 
 </div>
-
 `;
 
 cartBox.appendChild(div);
@@ -1492,9 +1607,9 @@ totalBox.textContent=
 }
 
 
-/* =====================================================
-   تغییر تعداد
-===================================================== */
+/* ================================
+   تعداد
+================================ */
 
 function changeQuantity(index,amount){
 
@@ -1515,9 +1630,9 @@ updateCart();
 }
 
 
-/* =====================================================
-   حذف محصول
-===================================================== */
+/* ================================
+   حذف
+================================ */
 
 function deleteCartItem(index){
 
@@ -1532,9 +1647,9 @@ updateCart();
 }
 
 
-/* =====================================================
+/* ================================
    باز کردن سبد
-===================================================== */
+================================ */
 
 function openCart(){
 
@@ -1549,9 +1664,9 @@ updateCart();
 }
 
 
-/* =====================================================
+/* ================================
    بستن سبد
-===================================================== */
+================================ */
 
 function closeCart(){
 
@@ -1560,9 +1675,9 @@ drawer.classList.remove("show");
 }
 
 
-/* =====================================================
+/* ================================
    ثبت سفارش
-===================================================== */
+================================ */
 
 function createOrder(){
 
@@ -1598,11 +1713,7 @@ document
 .trim();
 
 
-if(
-!name ||
-!phone ||
-!address
-){
+if(!name || !phone || !address){
 
 alert(
 "لطفاً نام، شماره تماس و آدرس را کامل کنید."
@@ -1649,17 +1760,14 @@ let total=0;
 cart.forEach(item=>{
 
 const product=
-productsData[
-item.productIndex
-];
+productsData[item.productIndex];
 
 const variant=
-product.variants[
-item.variantIndex
-];
+product.variants[item.variantIndex];
 
 const lineTotal=
-variant.sale*item.qty;
+variant.sale*
+item.qty;
 
 total+=lineTotal;
 
@@ -1697,9 +1805,9 @@ successBox.classList.add("show");
 }
 
 
-/* =====================================================
-   ارسال سفارش به تلگرام
-===================================================== */
+/* ================================
+   تلگرام
+================================ */
 
 function sendOrderToTelegram(){
 
@@ -1735,9 +1843,9 @@ url,
 }
 
 
-/* =====================================================
+/* ================================
    بازگشت
-===================================================== */
+================================ */
 
 function backToStore(){
 
@@ -1750,17 +1858,14 @@ successBox.classList.remove("show");
 }
 
 
-/* =====================================================
+/* ================================
    رویدادها
-===================================================== */
+================================ */
 
 searchBox.addEventListener(
 "input",
-function(){
-
-renderProducts();
-
-});
+renderProducts
+);
 
 
 document
@@ -1816,11 +1921,13 @@ closeCart();
 });
 
 
-/* =====================================================
-   شروع
-===================================================== */
+/* ================================
+   شروع سایت
+================================ */
 
 loadProducts();
 
-</script></body>
+</script>
+
+</body>
 </html>
